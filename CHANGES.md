@@ -26,6 +26,7 @@
 ## Pictures only when you ask (new, default)
 
 - Questions carry a picture only when they ask for one ("take a picture", "what am I looking at", "read this", "what's this"…). With the glasses that's a full-resolution photo, with a shutter sound when it lands; the app waits up to 8 s for it, then falls back to the latest video frame. Other questions go as text, and the live feed to the Mac is off. A setting switches back to a picture with every question.
+- Without a picture, the message tells Claude it can take one with `look`. On a `look` request the phone answers within 2 s (the photo if it's ready, otherwise the latest frame), before the Mac's 2.5 s timeout.
 
 ## Hands-free start (new)
 

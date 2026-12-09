@@ -117,7 +117,7 @@ class SessionViewModel: ObservableObject {
     }
 
     private static let pictureRequest = try! NSRegularExpression(
-        pattern: #"\b(pic|pics|picture|pictures|photo|photos|snap|snapshot|camera|look|looking|see|seeing|show you|read|scan|identify|what(['’]s| is) (this|that|it|here)|what does (it|this|that) say|in front of me)\b"#,
+        pattern: #"\b(pic|pics|picture|pictures|photo|photos|snap|snapshot|camera|look|looking|see|seeing|watch|watching|view|viewing|check (this|that|it)|show you|read|scan|identify|what(['’]s| is) (this|that|it|here)|what does (it|this|that) say|in front of me)\b"#,
         options: [.caseInsensitive]
     )
 
@@ -277,7 +277,8 @@ class SessionViewModel: ObservableObject {
                 guard let self else { return }
                 switch self.activeFrameSource {
                 case .rayBan:
-                    let photo = await self.rayBanManager.capturePhoto()
+                    // Answer before the Mac's 2.5 s capture timeout: photo if ready, else the latest frame.
+                    let photo = await self.rayBanManager.capturePhoto(timeout: 2.0)
                     self.bridge.sendCaptureResult(id: id, image: photo, source: "rayban")
                 case .iPhone:
                     self.bridge.sendCaptureResult(id: id, image: self.cameraManager.latestFrame, source: "iphone")
@@ -546,19 +547,24 @@ class SessionViewModel: ObservableObject {
             source = "rayban"
         }
 
+        // No picture: tell Claude it can take one itself (Mac mode has `look`).
+        let messageText = (image == nil && activeFrameSource == .rayBan && bridge.mode == .channel)
+            ? fullText + "\n\n[No picture attached. If you need to see what I'm looking at, use the look tool.]"
+            : fullText
+
         if bridge.mode == .channel {
             // Channel mode: send via WebSocket or HTTP upload
             if let imageData = image, imageData.count > 100_000 {
                 // Large images: use HTTP multipart (avoids base64 bloat)
                 do {
-                    try await bridge.uploadImage(text: fullText, image: imageData, source: source)
+                    try await bridge.uploadImage(text: messageText, image: imageData, source: source)
                 } catch {
                     print("[Session] Upload error, falling back to WS: \(error)")
-                    bridge.sendMessage(text: fullText, image: imageData, source: source)
+                    bridge.sendMessage(text: messageText, image: imageData, source: source)
                 }
             } else {
                 // Small images or text-only: send via WebSocket
-                bridge.sendMessage(text: fullText, image: image, source: source)
+                bridge.sendMessage(text: messageText, image: image, source: source)
             }
             print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image") [mode: \(modeManager.activeMode.name)]")
             // Reply comes back via onReply callback — don't set isProcessing = false here
@@ -566,7 +572,7 @@ class SessionViewModel: ObservableObject {
         } else {
             // Gateway mode: REST fallback
             do {
-                let response = try await bridge.chatREST(text: fullText, images: image.map { [$0] } ?? [])
+                let response = try await bridge.chatREST(text: messageText, images: image.map { [$0] } ?? [])
                 transcript.append(TranscriptMessage(
                     role: .assistant,
                     text: response.text,
