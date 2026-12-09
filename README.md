@@ -186,11 +186,11 @@ The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integr
 1. Install the **Meta AI** app and pair your glasses.
 2. Turn on **Developer Mode**: Meta AI → Devices → your glasses → Settings → Developer Mode. Update the glasses firmware if asked.
 3. With Developer Mode on, nothing else is needed: `META_APP_ID` is `0` in `project.yml`, which tells the toolkit to skip attestation. To distribute to other people later, register at [wearables.developer.meta.com](https://wearables.developer.meta.com) and set `META_APP_ID` and `CLIENT_TOKEN` in `project.yml` to your app's values.
-4. In Xcode, set your Team. The app already has what Meta's guide requires for Bluetooth LE + Wi-Fi streaming: the Hotspot Configuration and Wi-Fi Information entitlements, `_bonjour._tcp`, and the `bluetooth-central` background mode.
+4. In Xcode, set your Team. Glasses video goes over **Bluetooth**, which works with a free Apple account (Personal Team). Meta's default Wi-Fi route makes the phone join the glasses' own Wi-Fi network. That needs Apple's Hotspot Configuration entitlement, which free accounts can't have, and without it the stream fails with `deviceNotConnected`. On a paid account you can switch to Wi-Fi for more bandwidth (see the comment in `Info.plist`).
 5. In VisionClaude, go to Settings → **Connect Glasses via Meta AI** → Approve, then set Camera Source to **Meta Glasses**.
 6. Leave **Live video to Claude** on so `recent_video`, `look` and `watch_for` work.
 
-The glasses stream at 720×1280 / 15 fps. That's sharp enough for reading text and easier on battery and heat, which matters on the Vanguard. `look` uses the glasses' hardware photo capture for full-resolution stills.
+Settings → Meta Glasses → **Video quality**: *Sharp* (720×1280 at 7 fps, the default) gives Claude the most detail. Bluetooth bandwidth is fixed, so fewer frames per second leaves more detail in each one. *Balanced* (720×1280 at 15 fps) is smoother, and *Light* (504×896 at 15 fps) is the most reliable. **Glasses microphone** is off by default: its hands-free Bluetooth link competes with the video and stalled the stream in testing, so your iPhone's mic hears you instead. Replies still play through the glasses.
 
 ### Hands-free start (phone stays in your pocket)
 

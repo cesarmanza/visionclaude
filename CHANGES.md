@@ -30,6 +30,12 @@
 - Sessions keep running with the phone locked. The mic stays on between turns so iOS doesn't suspend the app, remote voice replies no longer switch the audio session out of recording, and glasses frames are converted on the CPU, because GPU work isn't allowed in the background.
 - Fixed: a cancelled speech recognition could stop the one that replaced it.
 
+## Glasses video on free Apple accounts
+
+- Real glasses video never reached the app: Meta's default Wi-Fi route needs Apple's Hotspot Configuration entitlement, which a Personal Team can't have, so the stream failed with `deviceNotConnected` and the app quietly fell back to the iPhone camera. Video now goes over Bluetooth, which needs no entitlement.
+- New **Video quality** setting (Sharp 720×1280 at 7 fps by default, Balanced, Light), applied right away, and a **Glasses microphone** switch, off by default because its Bluetooth link stalled the video.
+- Live frames to the Mac are now 768 px at JPEG quality 0.75, up from 640 px at 0.6. The Mac keeps anything up to 800 px without re-encoding.
+
 ## Phone web app (new)
 - Served at `/app`; installable to the home screen on iPhone or Android. Live camera, voice in (browser speech recognition), voice out (ElevenLabs or device voice), hands-free mode, file links.
 - QR-code pairing from the Mac dashboard. Each phone gets its own revocable key.

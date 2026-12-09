@@ -181,6 +181,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     /// Send one low-res frame of the live feed as a binary WebSocket message:
     /// [0x01][source byte][JPEG]. The Mac keeps only frames where the scene
     /// changed, so Claude can look back over the last ~2 minutes cheaply.
+    /// 768px matches what the Mac keeps without re-encoding (it shrinks anything over 800px).
     /// Frames are dropped (not queued) if the previous one is still encoding.
     func streamFrame(_ jpeg: Data, source: String) {
         guard mode == .channel, isConnected, let ws = webSocket, !streamInFlight else { return }
@@ -189,7 +190,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         streamQueue.async { [weak self] in
             defer { DispatchQueue.main.async { self?.streamInFlight = false } }
             guard let image = UIImage(data: jpeg),
-                  let small = Self.downscale(image, maxEdge: 640).jpegData(compressionQuality: 0.6) else { return }
+                  let small = Self.downscale(image, maxEdge: 768).jpegData(compressionQuality: 0.75) else { return }
             var packet = Data([0x01, sourceByte])
             packet.append(small)
             ws.send(.data(packet)) { error in

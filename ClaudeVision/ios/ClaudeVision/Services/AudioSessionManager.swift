@@ -16,20 +16,37 @@ class AudioSessionManager {
         // .allowBluetoothA2DP = A2DP — high-quality Bluetooth OUTPUT only
         // .defaultToSpeaker = fallback to speaker when no Bluetooth connected
         // We need BOTH for glasses: mic input (HFP) + audio output (A2DP)
-        try session.setCategory(
-            .playAndRecord,
-            mode: .voiceChat,
-            options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
-        )
+        // Glasses mic off: leave out HFP so the glasses' Bluetooth link stays free
+        // for video (glasses video runs over Bluetooth on free Apple accounts).
+        // Replies still play through the glasses over A2DP.
+        let options: AVAudioSession.CategoryOptions = Self.useGlassesMic
+            ? [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
+            : [.defaultToSpeaker, .allowBluetoothA2DP]
+        try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
         try session.setActive(true)
 
         // If Ray-Ban glasses are connected via Bluetooth, prefer their mic
         routeToBluetoothMicIfAvailable()
     }
 
+    /// Settings → Meta Glasses → Glasses microphone. Off by default: the mic's
+    /// hands-free Bluetooth link competes with the glasses' Bluetooth video.
+    static let glassesMicKey = "useGlassesMic"
+    static var useGlassesMic: Bool {
+        UserDefaults.standard.object(forKey: glassesMicKey) as? Bool ?? false
+    }
+
     /// Route audio input to Bluetooth mic (glasses) if available
     func routeToBluetoothMicIfAvailable() {
         let session = AVAudioSession.sharedInstance()
+        guard Self.useGlassesMic else {
+            if let builtIn = session.availableInputs?.first(where: { $0.portType == .builtInMic }),
+               session.currentRoute.inputs.first?.portType != .builtInMic {
+                try? session.setPreferredInput(builtIn)
+                print("[Audio] Using iPhone mic (glasses mic off)")
+            }
+            return
+        }
         guard let availableInputs = session.availableInputs else {
             print("[Audio] No available inputs found")
             return

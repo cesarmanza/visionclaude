@@ -18,6 +18,8 @@ struct SettingsView: View {
     @AppStorage(SimulatedGlasses.enabledKey) private var simulatedGlasses = SimulatedGlasses.defaultOn
     @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
     @ObservedObject private var voiceLaunch = VoiceLaunch.shared
+    @AppStorage(AudioSessionManager.glassesMicKey) private var useGlassesMic = false
+    @AppStorage(GlassesVideoQuality.key) private var videoQuality = GlassesVideoQuality.sharp.rawValue
     @State private var voiceTestResult: String?
 
     // Anthropic brand accent
@@ -415,6 +417,47 @@ struct SettingsView: View {
                 Text(rayBanManager.isRegistered ? "Registered" : "Not Registered")
                     .font(.subheadline)
                     .foregroundStyle(rayBanManager.isRegistered ? .green : accentColor)
+            }
+
+            // Glasses video quality (applied by restarting the stream)
+            Picker(selection: $videoQuality) {
+                ForEach(GlassesVideoQuality.allCases) { quality in
+                    Text(quality.label).tag(quality.rawValue)
+                }
+            } label: {
+                HStack(spacing: 14) {
+                    settingIcon("camera.aperture", color: .blue)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Video quality")
+                        Text((GlassesVideoQuality(rawValue: videoQuality) ?? .sharp).detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .onChange(of: videoQuality) { _, _ in
+                if activeFrameSource == .rayBan, rayBanManager.isRunning {
+                    rayBanManager.stop()
+                    try? rayBanManager.start()
+                }
+            }
+
+            // Glasses microphone (off keeps Bluetooth free for video)
+            HStack(spacing: 14) {
+                settingIcon("mic.fill", color: .orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Glasses microphone")
+                    Text(useGlassesMic
+                         ? "Hears you through the glasses. Can stall glasses video."
+                         : "Off: your iPhone's mic hears you, so glasses video has the Bluetooth link to itself.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: $useGlassesMic).labelsHidden()
+                    .onChange(of: useGlassesMic) { _, _ in
+                        try? AudioSessionManager.shared.configureForVoiceChat()
+                    }
             }
 
             // "Hey Meta, start VisionClaude"

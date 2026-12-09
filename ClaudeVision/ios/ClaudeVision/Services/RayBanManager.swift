@@ -4,6 +4,44 @@ import UIKit
 import MWDATCore
 import MWDATCamera
 
+/// Settings → Meta Glasses → Video quality.
+enum GlassesVideoQuality: String, CaseIterable, Identifiable {
+    case sharp, balanced, light
+
+    static let key = "glassesVideoQuality"
+    static var current: GlassesVideoQuality {
+        GlassesVideoQuality(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .sharp
+    }
+
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .sharp: return "Sharp"
+        case .balanced: return "Balanced"
+        case .light: return "Light"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .sharp: return "720×1280, 7 fps: most detail for Claude"
+        case .balanced: return "720×1280, 15 fps: smoother, softer if Bluetooth is busy"
+        case .light: return "504×896, 15 fps: most reliable"
+        }
+    }
+    var resolution: StreamingResolution {
+        switch self {
+        case .sharp, .balanced: return .high
+        case .light: return .medium
+        }
+    }
+    var frameRate: UInt {
+        switch self {
+        case .sharp: return 7
+        case .balanced, .light: return 15
+        }
+    }
+}
+
 /// Camera source for any Meta AI glasses supported by the Wearables Device Access
 /// Toolkit 1.x: Ray-Ban Meta (Gen 1/2), Oakley Meta HSTN, Oakley Meta Vanguard,
 /// Meta Ray-Ban Display and newer models. One integration covers all of them —
@@ -240,10 +278,13 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 print("[Glasses] Permission check failed: \(error.localizedDescription) — trying anyway (Developer Mode)")
             }
 
-            // 4. Camera capability. 720×1280 @ 15 fps HEVC: sharp enough for Claude,
-            //    gentler on battery and heat than 30 fps (matters on Vanguard), and
-            //    HEVC keeps streaming while the app is backgrounded (raw pauses).
-            let config = StreamConfiguration(videoCodec: .hvc1, resolution: .high, frameRate: 15)
+            // 4. Camera capability. HEVC keeps streaming while the app is in the
+            //    background (raw pauses). Over Bluetooth the bandwidth is fixed, so
+            //    fewer frames per second means more detail in each one; the SDK
+            //    lowers the resolution itself if the link can't keep up.
+            let quality = GlassesVideoQuality.current
+            print("[Glasses] Requesting \(quality.label): \(quality.detail)")
+            let config = StreamConfiguration(videoCodec: .hvc1, resolution: quality.resolution, frameRate: quality.frameRate)
             let camera: Camera?
             do {
                 camera = try session.addCamera(config: config)
@@ -298,6 +339,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 }
                 self.latestImage = image
                 self.frameCount += 1
+                if self.frameCount == 1 || self.frameCount % 150 == 0 {
+                    print("[Glasses] Frames: \(self.frameCount) shown, \(self.framesReceived) received, \(Int(image.size.width))×\(Int(image.size.height))")
+                }
                 let now = Date()
                 if now.timeIntervalSince(self.lastCaptureTime) >= self.frameInterval {
                     self.lastCaptureTime = now
