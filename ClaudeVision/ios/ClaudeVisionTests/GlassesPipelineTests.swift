@@ -53,15 +53,15 @@ final class GlassesPipelineTests: XCTestCase {
     // MARK: - Glasses pipeline on simulated hardware
 
     func testSimulatedOakleyVanguardStreamsAndCapturesPhoto() async throws {
-        try await runPipeline(modelID: "oakleyMetaVanguard", expectedName: "Oakley Meta Vanguard")
+        try await runPipeline(expectedName: "Oakley Meta Vanguard")
     }
 
     func testSimulatedRayBanStreams() async throws {
-        try await runPipeline(modelID: "rayBanMeta", expectedName: "Ray-Ban Meta")
+        try await runPipeline(expectedName: "Ray-Ban Meta")
     }
 
-    private func runPipeline(modelID: String, expectedName: String) async throws {
-        XCTAssertTrue(SimulatedGlasses.models.contains { $0.rawValue == modelID }, "unknown simulated model \(modelID)")
+    private func runPipeline(expectedName: String) async throws {
+        let modelID = try XCTUnwrap(SimulatedGlasses.models.first { $0.name == expectedName }?.rawValue)
         UserDefaults.standard.set(modelID, forKey: SimulatedGlasses.modelKey)
         let manager = RayBanManager()
         manager.configure(frameInterval: 0.2, jpegQuality: 0.6)
