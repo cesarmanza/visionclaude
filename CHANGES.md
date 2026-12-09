@@ -23,6 +23,13 @@
 - 15 fps stream (battery and heat), hardware photo capture for `look`, firmware-update prompt handling.
 - Added the Hotspot Configuration entitlement and `_bonjour._tcp`, which the toolkit requires for Wi-Fi video.
 
+## Hands-free start (new)
+
+- "Hey Meta, start VisionClaude" opens the app and starts a session with no taps, through the toolkit's Voice Invocations. It needs the app set up in the Wearables Developer Center (README → Hands-free start).
+- "Hey Siri, start VisionClaude" and an Action Button shortcut do the same without any Meta setup.
+- Sessions keep running with the phone locked. The mic stays on between turns so iOS doesn't suspend the app, remote voice replies no longer switch the audio session out of recording, and glasses frames are converted on the CPU, because GPU work isn't allowed in the background.
+- Fixed: a cancelled speech recognition could stop the one that replaced it.
+
 ## Phone web app (new)
 - Served at `/app`; installable to the home screen on iPhone or Android. Live camera, voice in (browser speech recognition), voice out (ElevenLabs or device voice), hands-free mode, file links.
 - QR-code pairing from the Mac dashboard. Each phone gets its own revocable key.

@@ -88,6 +88,66 @@ class SessionViewModel: ObservableObject {
         bridge.$mode
             .receive(on: RunLoop.main)
             .assign(to: &$connectionMode)
+
+        // "Hey Meta, start VisionClaude" and the Start VisionClaude shortcut.
+        StartRequests.shared.handler = { [weak self] source in
+            self?.startHandsFree(from: source)
+        }
+    }
+
+    // MARK: - Hands-free Start
+
+    private var handsFreeTask: Task<Void, Never>?
+
+    /// Everything a voice launch needs, with no taps: connect to Claude on the
+    /// Mac, start the glasses camera, say so through the glasses, then listen.
+    /// Once running it keeps going with the phone locked in a pocket.
+    func startHandsFree(from source: StartRequests.Source) {
+        handsFreeTask?.cancel()
+        handsFreeTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            print("[Session] Hands-free start (\(source.rawValue))")
+
+            // 1. Claude on the Mac. The launch screen may already be connecting.
+            if !(await self.waitUntil(seconds: 3, { self.isConnected })) {
+                await self.connect()
+                guard await self.waitUntil(seconds: 10, { self.isConnected }) else {
+                    self.announce("I can't reach Claude on your Mac. Make sure VisionClaude is running there.")
+                    return
+                }
+            }
+            if Task.isCancelled { return }
+
+            // 2. The glasses camera (setting the source restarts it).
+            if self.activeFrameSource != .rayBan || !self.frameSourceStatus.isConnected {
+                self.activeFrameSource = .rayBan
+            }
+            let glassesUp = await self.waitUntil(seconds: 15, { self.frameSourceStatus.isConnected })
+            if Task.isCancelled { return }
+
+            // 3. Say so, then listen.
+            self.announce(glassesUp
+                ? "VisionClaude is on."
+                : "VisionClaude is on, but I can't see through your glasses yet.")
+        }
+    }
+
+    /// Speaks a short status line, then goes back to listening.
+    private func announce(_ text: String) {
+        speechManager.stopListening()
+        transcript.append(TranscriptMessage(role: .assistant, text: text))
+        state = .speaking
+        speechManager.speak(text)
+        observeSpeechCompletion()
+    }
+
+    private func waitUntil(seconds: Double, _ condition: @escaping () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition() {
+            if Date() >= deadline || Task.isCancelled { return condition() }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        return true
     }
 
     // MARK: - Bridge Callbacks
@@ -243,7 +303,8 @@ class SessionViewModel: ObservableObject {
     }
 
     func disconnect() {
-        speechManager.stopListening()
+        handsFreeTask?.cancel()
+        speechManager.shutdown()
         speechManager.stopSpeaking()
         cameraManager.stop()
         rayBanManager.stop()

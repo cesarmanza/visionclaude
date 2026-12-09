@@ -16,7 +16,7 @@ final class GlassesFrameDecoder: @unchecked Sendable {
     private let lock = NSLock()
     private var session: VTDecompressionSession?
     private var format: CMFormatDescription?
-    private let ciContext = CIContext(options: [.cacheIntermediates: false])
+    private let ciContext = CIContext(options: [.cacheIntermediates: false, .useSoftwareRenderer: true])
 
     private final class Output: @unchecked Sendable { var buffer: CVImageBuffer? }
 
@@ -69,7 +69,14 @@ final class GlassesFrameDecoder: @unchecked Sendable {
         return render(pixels)
     }
 
+    /// CPU only: with the phone locked iOS forbids GPU work, and a GPU-backed
+    /// conversion there fails or gets the app killed.
     private func render(_ pixels: CVImageBuffer) -> UIImage? {
+        var cg: CGImage?
+        if VTCreateCGImageFromCVPixelBuffer(pixels, options: nil, imageOut: &cg) == noErr, let cg {
+            return UIImage(cgImage: cg)
+        }
+        // Formats VideoToolbox can't wrap directly (raw YUV frames).
         let image = CIImage(cvImageBuffer: pixels)
         guard let cg = ciContext.createCGImage(image, from: image.extent) else { return nil }
         return UIImage(cgImage: cg)

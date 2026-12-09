@@ -92,7 +92,13 @@ class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
 
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            // During a session the mic stays on (see SpeechManager.startListening),
+            // so play within the voice-chat category instead of switching to
+            // .playback. Switching would stop the mic, and with the phone locked
+            // iOS won't let the app start recording again.
+            if session.category != .playAndRecord {
+                try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            }
             try session.setActive(true)
 
             player = try AVAudioPlayer(data: data)
@@ -133,6 +139,13 @@ class SpeechManager: NSObject, ObservableObject {
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let audioEngine = AVAudioEngine()
+    /// The mic engine keeps running between turns from the first
+    /// `startListening()` until `shutdown()`. iOS keeps a background app alive
+    /// only while it is recording or playing, so stopping the engine between
+    /// turns would let the app be suspended as soon as the phone locks. While no
+    /// recognition is running, the audio is simply dropped.
+    private var keepEngineRunning = false
+    private var engineObserver: NSObjectProtocol?
 
     // TTS — ElevenLabs (direct REST, no package)
     private var elevenLabsClient: ElevenLabsTTSClient?
@@ -150,6 +163,12 @@ class SpeechManager: NSObject, ObservableObject {
     override init() {
         super.init()
         appleSynthesizer.delegate = self
+        // A route change (e.g. the glasses' mic connecting) stops the engine.
+        engineObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: audioEngine, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.engineConfigurationChanged() }
+        }
     }
 
     // MARK: - Configuration
@@ -192,13 +211,9 @@ class SpeechManager: NSObject, ObservableObject {
             // Give audio session time to transition before reconfiguring
             Thread.sleep(forTimeInterval: 0.15)
         }
-        stopListening()
-
-        // Reconfigure audio session for recording
-        try? AudioSessionManager.shared.configureForVoiceChat()
-
-        // Reset audio engine to pick up current route (iPhone mic vs Bluetooth)
-        audioEngine.reset()
+        endRecognition()
+        try startEngineIfNeeded()
+        keepEngineRunning = true
 
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
@@ -209,6 +224,46 @@ class SpeechManager: NSObject, ObservableObject {
         }
 
         recognitionRequest = request
+
+        recognitionTask = speechRecognizer?.recognitionTask(with: request) { [weak self] result, error in
+            Task { @MainActor in
+                // Ignore callbacks from a recognition that has since been replaced.
+                guard let self, self.recognitionRequest === request else { return }
+                if let result {
+                    self.transcribedText = result.bestTranscription.formattedString
+                    self.resetSilenceTimer()
+                    if result.isFinal { self.handleFinalResult() }
+                }
+                if error != nil, self.recognitionRequest === request {
+                    let heard = self.transcribedText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    self.stopListening()
+                    if !heard.isEmpty {
+                        self.onSpeechPause?(heard)
+                    } else if self.keepEngineRunning {
+                        // Recognition timed out in a long silence: keep listening.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                            guard let self, !self.isListening, !self.isSpeaking, self.keepEngineRunning else { return }
+                            try? self.startListening()
+                        }
+                    }
+                }
+            }
+        }
+
+        isListening = true
+        transcribedText = ""
+    }
+
+    /// Starts the mic engine unless it is already running.
+    private func startEngineIfNeeded() throws {
+        if audioEngine.isRunning { return }
+
+        // Reconfigure audio session for recording
+        try? AudioSessionManager.shared.configureForVoiceChat()
+
+        // Reset audio engine to pick up current route (iPhone mic vs Bluetooth)
+        stopEngine()
+        audioEngine.reset()
 
         let inputNode = audioEngine.inputNode
         // Use the node's ACTUAL output format — this adapts to whatever
@@ -227,33 +282,48 @@ class SpeechManager: NSObject, ObservableObject {
 
         audioEngine.prepare()
         try audioEngine.start()
-
-        recognitionTask = speechRecognizer?.recognitionTask(with: request) { [weak self] result, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let result {
-                    self.transcribedText = result.bestTranscription.formattedString
-                    self.resetSilenceTimer()
-                    if result.isFinal { self.handleFinalResult() }
-                }
-                if error != nil { self.stopListening() }
-            }
-        }
-
-        isListening = true
-        transcribedText = ""
     }
 
-    func stopListening() {
-        silenceTimer?.invalidate()
-        silenceTimer = nil
+    private func stopEngine() {
         audioEngine.stop()
         audioEngine.inputNode.removeTap(onBus: 0)
+    }
+
+    private func engineConfigurationChanged() {
+        guard keepEngineRunning, !audioEngine.isRunning else { return }
+        print("[Speech] Audio route changed — restarting mic")
+        if isListening {
+            // New route, new format: start a fresh recognition on it.
+            try? startListening()
+        } else {
+            try? startEngineIfNeeded()
+        }
+    }
+
+    /// Ends the current recognition. The mic engine keeps running during a
+    /// session; `shutdown()` stops it.
+    func stopListening() {
+        endRecognition()
+        if !keepEngineRunning { stopEngine() }
+        isListening = false
+    }
+
+    /// Stops recognition and the mic entirely (disconnect).
+    func shutdown() {
+        keepEngineRunning = false
+        endRecognition()
+        stopEngine()
+        isListening = false
+        stopSpeaking()
+    }
+
+    private func endRecognition() {
+        silenceTimer?.invalidate()
+        silenceTimer = nil
         recognitionRequest?.endAudio()
         recognitionRequest = nil
         recognitionTask?.cancel()
         recognitionTask = nil
-        isListening = false
     }
 
     private func resetSilenceTimer() {

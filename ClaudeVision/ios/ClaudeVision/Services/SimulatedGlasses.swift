@@ -41,6 +41,17 @@ enum SimulatedGlasses {
 
     static var isActive: Bool { MockDeviceKit.shared.isEnabled }
 
+    /// The simulated pair currently paired, if any.
+    private(set) static var current: (any MockGlasses)?
+
+    /// Says "Hey Meta, start VisionClaude" on the simulated glasses. Returns
+    /// false when no voice-launch listener is connected to them yet.
+    @discardableResult
+    static func simulateVoiceLaunch() -> Bool {
+        guard let voice = current?.services.voiceInvocation, voice.hasConnectedApps else { return false }
+        return voice.simulateLaunchAppAction() != nil
+    }
+
     /// Pairs a fresh simulated pair of glasses that is powered on, unfolded and
     /// being worn, streaming the bundled test feed (or the phone's back camera
     /// on a real device when no feed file is bundled).
@@ -54,6 +65,7 @@ enum SimulatedGlasses {
             kit.unpairDevice(device)
         }
         let glasses = try kit.pairGlasses(model: model)
+        current = glasses
         glasses.powerOn()
         glasses.unfold()
         glasses.don()
@@ -78,6 +90,7 @@ enum SimulatedGlasses {
     static func disable() {
         guard MockDeviceKit.shared.isEnabled else { return }
         MockDeviceKit.shared.disable()
+        current = nil
         print("[SimulatedGlasses] Disabled")
     }
 }

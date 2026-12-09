@@ -17,6 +17,8 @@ struct SettingsView: View {
     @AppStorage("streamVideo") private var streamVideo = true
     @AppStorage(SimulatedGlasses.enabledKey) private var simulatedGlasses = SimulatedGlasses.defaultOn
     @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
+    @ObservedObject private var voiceLaunch = VoiceLaunch.shared
+    @State private var voiceTestResult: String?
 
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
@@ -413,6 +415,37 @@ struct SettingsView: View {
                 Text(rayBanManager.isRegistered ? "Registered" : "Not Registered")
                     .font(.subheadline)
                     .foregroundStyle(rayBanManager.isRegistered ? .green : accentColor)
+            }
+
+            // "Hey Meta, start VisionClaude"
+            HStack(spacing: 14) {
+                settingIcon("mic.badge.plus", color: .teal)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("“Hey Meta, start VisionClaude”")
+                    Text(voiceLaunch.status)
+                        .font(.caption)
+                        .foregroundStyle(voiceLaunch.isListening ? .green : .secondary)
+                }
+            }
+            if simulatedGlasses {
+                Button {
+                    if SimulatedGlasses.simulateVoiceLaunch() {
+                        dismiss()
+                    } else {
+                        voiceTestResult = "Not listening yet. Switch Camera Source to Meta Glasses first."
+                    }
+                } label: {
+                    HStack(spacing: 14) {
+                        settingIcon("play.circle.fill", color: .teal)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Simulate “Hey Meta, start VisionClaude”")
+                                .foregroundStyle(.primary)
+                            if let voiceTestResult {
+                                Text(voiceTestResult).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
             }
 
             // Simulated glasses (Meta MockDeviceKit) — test without hardware

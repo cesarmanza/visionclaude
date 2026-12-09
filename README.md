@@ -192,6 +192,19 @@ The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integr
 
 The glasses stream at 720×1280 / 15 fps. That's sharp enough for reading text and easier on battery and heat, which matters on the Vanguard. `look` uses the glasses' hardware photo capture for full-resolution stills.
 
+### Hands-free start (phone stays in your pocket)
+
+Once a session is running, VisionClaude keeps working with the phone locked: the mic stays on between turns, so iOS keeps the app running, and the glasses' HEVC video keeps streaming in the background. Two ways to start a session without touching the app:
+
+- **"Hey Siri, start VisionClaude"**, or put it on the **Action Button** (Settings → Action Button → Shortcut → VisionClaude → Start VisionClaude). Works out of the box.
+- **"Hey Meta, start VisionClaude"** on the glasses. Meta AI opens the app, which answers the launch, connects to Claude, starts the glasses camera and says "VisionClaude is on". Meta AI only knows the phrase once the app is set up in the [Wearables Developer Center](https://wearables.developer.meta.com):
+  1. Create an app with your bundle identifier (`com.cesarmanza.visionclaude` on this fork). Its **app name is the spoken keyword**: name it VisionClaude, and avoid "AI" in it (Meta says that hurts recognition).
+  2. Under **Experimental capabilities**, turn on **Voice Invocation** and save.
+  3. Create a new version and assign it to a **testing release channel** that includes your Meta account. Experimental capabilities can't go to production channels.
+  4. Put the app's ID and client token in `project.yml` (`META_APP_ID`, `CLIENT_TOKEN`), regenerate and rebuild, then connect the glasses again from Settings.
+
+  Settings → Meta Glasses shows whether the app is listening for the phrase. With simulated glasses on, **Simulate "Hey Meta, start VisionClaude"** runs the whole flow without hardware.
+
 By using the Wearables Device Access Toolkit, you agree to the [Meta Wearables Developer Terms](https://wearables.developer.meta.com/terms) and [Acceptable Use Policy](https://wearables.developer.meta.com/acceptable-use-policy).
 
 ---
