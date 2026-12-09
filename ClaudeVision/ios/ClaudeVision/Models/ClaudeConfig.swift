@@ -1,7 +1,7 @@
 import Foundation
 
 struct ClaudeConfig: Codable {
-    var gatewayHost: String = "MR-DULA-SOLUTIONS.local"
+    var gatewayHost: String = "your-mac.local"
     var gatewayPort: Int = 18790
     var videoFrameInterval: TimeInterval = 1.0
     var videoJPEGQuality: Double = 0.85
@@ -10,19 +10,24 @@ struct ClaudeConfig: Codable {
     var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM" // Rachel (default)
     var channelToken: String = ""
 
+    /// Tailscale Serve hostnames (*.ts.net) get real HTTPS certificates on port 443,
+    /// so the app switches to https/wss automatically for them.
+    var usesTLS: Bool { gatewayHost.lowercased().hasSuffix(".ts.net") }
+
     var baseURL: URL {
-        URL(string: "http://\(gatewayHost):\(gatewayPort)")!
+        var comps = URLComponents()
+        comps.scheme = usesTLS ? "https" : "http"
+        comps.host = gatewayHost.isEmpty ? "localhost" : gatewayHost
+        if !usesTLS { comps.port = gatewayPort }
+        return comps.url ?? URL(string: "http://localhost:18790")!
     }
 
+    /// The token travels only in the Authorization header (never in the URL,
+    /// where proxies and logs can capture it).
     var wsURL: URL {
-        var comps = URLComponents()
-        comps.scheme = "ws"
-        comps.host = gatewayHost
-        comps.port = gatewayPort
+        var comps = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
+        comps.scheme = usesTLS ? "wss" : "ws"
         comps.path = "/ws"
-        if !channelToken.isEmpty {
-            comps.queryItems = [URLQueryItem(name: "token", value: channelToken)]
-        }
         return comps.url!
     }
 

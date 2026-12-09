@@ -309,6 +309,7 @@
 				DEVELOPMENT_TEAM = 29QYBJKC4C;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ClaudeVision/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = ClaudeVision/ClaudeVision.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -386,6 +387,7 @@
 				DEVELOPMENT_TEAM = 29QYBJKC4C;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ClaudeVision/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = ClaudeVision/ClaudeVision.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -424,10 +426,10 @@
 /* Begin XCRemoteSwiftPackageReference section */
 		361638BCA9B14020698AECCB /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/facebook/meta-wearables-dat-ios";
+			repositoryURL = "https://github.com/meta/meta-wearables-dat-ios";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.5.0;
+				minimumVersion = 1.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

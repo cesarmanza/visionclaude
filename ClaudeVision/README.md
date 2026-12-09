@@ -30,154 +30,98 @@
 
 ---
 
-**VisionClaude** turns your iPhone or Meta Ray-Ban Smart Glasses into Claude's eyes and ears. Your phone connects directly to your Claude Code session — speak naturally, and Claude sees what you see, responds with voice, and uses ALL your MCP tools and skills.
+**VisionClaude** turns your phone or Meta AI glasses (Ray-Ban Meta, Oakley Meta HSTN, Oakley Meta Vanguard, Meta Ray-Ban Display) into Claude's eyes and ears. Your phone connects to your Claude Code session on your Mac. Speak naturally, and Claude sees what you see, can review the last couple of minutes of video, watches for things you ask about, replies by voice, and can use **all** your MCP tools and skills.
 
 ```
-iPhone/Glasses  ──→  Channel Plugin  ──→  Claude Code (Opus)
-  (camera+voice)     (WebSocket)          ALL your MCP tools
-                                          ALL your skills
-                                          Full Cowork session
+Glasses / phone  ──►  Channel server (Mac)                    ──►  Claude Code
+ camera + mic         • pairs devices, checks every token          reply · look · recent_video
+ speech → text        • keeps ~2 min of *keyframes* only            watch_for · send_status
+ low-res live feed    • scene-change detection (no tokens)          + ALL your MCP tools
+                      • downscales stills, drops duplicates
 ```
 
-## Quick Start (5 minutes)
+Two phone apps are included:
 
-### What You Need
+| | **Phone web app** (new) | **Native iOS app** |
+|---|---|---|
+| Install | Scan a QR code → Add to Home Screen | Build in Xcode, USB to iPhone |
+| Phones | iPhone or Android | iPhone |
+| Glasses camera | — (glasses work as mic + speaker) | ✅ via Meta Device Access Toolkit 1.1 |
+| Live video, look, watch | ✅ (needs HTTPS → Tailscale) | ✅ |
 
-| Requirement | How to Get It |
-|---|---|
-| macOS 13+ | You probably have this |
-| Node.js 18+ | `brew install node` |
-| Bun | `curl -fsSL https://bun.sh/install \| bash` |
-| Xcode 15+ | Mac App Store |
-| iPhone (iOS 17+) | Physical device, USB cable |
-| Claude Code CLI | `npm install -g @anthropic-ai/claude-code` |
+## Quick Start
 
-### Step 1: Clone and Setup
+### 1. Start the channel on your Mac
 
 ```bash
 git clone https://github.com/mrdulasolutions/visionclaude.git
-cd visionclaude/ClaudeVision
-./setup.sh
-```
-
-The interactive installer handles dependencies, API keys, and Xcode project generation:
-
-<p align="center">
-<img src="ClaudeVision/docs/images/setup-screenshot.png" alt="VisionClaude Setup" width="500" />
-</p>
-
-### Step 2: Start the Channel
-
-Add VisionClaude as an MCP server in your project's `.mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "visionclaude": {
-      "command": "bun",
-      "args": ["run", "/path/to/visionclaude/ClaudeVision/channel/server.ts"]
-    }
-  }
-}
-```
-
-Then launch Claude Code with the channel enabled:
-
-```bash
+cd visionclaude
+cp .claude/settings.example.json .claude/settings.local.json   # safe auto-approvals
 claude --dangerously-load-development-channels "server:visionclaude"
 ```
 
-### Step 3: Get Your Token
+The repo's `.mcp.json` registers the server. On first run `bun install` pulls in `sharp` (image processing). The dashboard opens at **http://localhost:18790**. It only works on the Mac itself.
 
-Open the dashboard in your browser:
+### 2. Recommended: HTTPS + away-from-home access with Tailscale
 
+Install [Tailscale](https://tailscale.com) on the Mac and your phone, then:
+
+```bash
+tailscale serve --bg 18790
+VISIONCLAUDE_BIND=127.0.0.1 claude --dangerously-load-development-channels "server:visionclaude"
 ```
-http://localhost:18790
+
+Your phone now reaches the Mac at `https://<your-mac>.<tailnet>.ts.net` from anywhere: Wi-Fi, cellular, a shoot location. Traffic is encrypted, and nothing on your local network can reach the server. The web app needs HTTPS for the live camera and in-browser voice recognition. Without it, the web app falls back to snapping photos and keyboard dictation.
+
+### 3a. Phone web app
+
+On the dashboard, press **Pair a phone** and scan the QR code. In Safari, tap **Share → Add to Home Screen**. Each phone gets its own key, which you can revoke on the dashboard.
+
+### 3b. Native iOS app (needed for the glasses camera)
+
+```bash
+cd ClaudeVision && ./setup.sh
 ```
 
-You'll see your **Channel Token**, your **Mac's IP address**, and copy buttons for both. The dashboard also lets you send messages to your phone, configure ElevenLabs TTS, and monitor activity.
+In the app, go to **Settings** and set **Host** to your Mac's `.ts.net` name (the app switches to HTTPS automatically) or its Wi-Fi IP, **Port** to `18790`, and **Channel Token** to the token shown on the dashboard. Then see [Meta glasses](#meta-glasses-ray-ban--oakley) below.
 
-### Step 4: Connect Your Phone
+### 4. Talk
 
-Open the VisionClaude app on your iPhone, go to **Settings**, and enter:
-
-| Setting | Value |
-|---|---|
-| **Host** | Your Mac's IP (shown on dashboard) |
-| **Port** | `18790` |
-| **Channel Token** | Copy from dashboard |
-
-Tap **Connect**. You should see a green status indicator — you're now talking directly to your Claude Code session.
-
-### Step 5: Start Talking
-
-Point your camera at something and say *"What am I looking at?"* — Claude describes it. Say *"Email this to my team"* — Claude uses your email MCP tool. Every tool and skill in your Cowork session is available through voice.
+- *"What am I looking at?"*: Claude reads the frame from the moment you spoke.
+- *"Look closer at that label."*: `look` grabs a fresh full-resolution still.
+- *"What did that sign say a few seconds ago?"*: `recent_video` builds a storyboard of the last N seconds.
+- *"Tell me when the 38 bus shows up."*: `watch_for` wakes Claude only when the scene changes.
+- *"Email this to my team."*: any MCP tool you have connected.
 
 ---
 
-## Features
+## How Claude sees video efficiently
 
-### Vision
-- **iPhone camera** — 1920x1080 (1080p) @ 30fps, continuous autofocus
-- **Meta Ray-Ban glasses** — 1280x720 (720p) @ 30fps via DAT SDK
-- High-performance `CADisplayLink` renderer (smooth video, not snapshots)
-- 85% JPEG quality for accurate text/brand/object identification
+Claude reads images, not video streams. VisionClaude turns a stream into the fewest useful images:
 
-### Voice
-- **STT**: Apple Speech Recognition (on-device, privacy-first)
-- **TTS**: ElevenLabs Flash v2.5 with 10 selectable voices, or Apple TTS fallback
-- Tap-to-interrupt: stop Claude mid-sentence
-- Bluetooth mic routing for hands-free glasses operation
-- Configurable from the web dashboard or iOS app settings
+| Step | Where | Cost to Claude |
+|---|---|---|
+| Speech → text (on the phone; glasses mic over Bluetooth) | phone | text only |
+| Live feed at ~1 fps, 640px, sent **only when the scene changed** (or every 5 s) | phone → Mac | 0 tokens |
+| 16×16 fingerprint per frame → keep only **keyframes**, rolling 2-minute window | Mac | 0 tokens |
+| Still attached to each question, downscaled to 1024px; reused if the view didn't change | Mac | read only if the question is visual |
+| `recent_video`: up to 16 keyframes packed into **one** labeled storyboard image | Mac | ~1 image for many seconds |
+| `look`: fresh full-res still (glasses use the hardware photo capture) | glasses/phone | 1 image, on demand |
+| `watch_for`: server watches; Claude is woken only on change (5 s cooldown, max 20 checks) | Mac | 1 image per real change |
 
-### Channel Dashboard (http://localhost:18790)
+The iOS app's long per-mode system prompt is sent once per mode change instead of with every sentence.
 
-<p align="center">
-<img src="ClaudeVision/docs/images/dashboard-screenshot.png" alt="VisionClaude Dashboard" width="500" />
-</p>
+Tunables (environment variables): `VISIONCLAUDE_MAX_IMAGE_EDGE` (1024), `VISIONCLAUDE_IMAGE_QUALITY` (72), `VISIONCLAUDE_RETENTION_HOURS` (24), `VISIONCLAUDE_RATE_LIMIT` (30 messages/min), `VISIONCLAUDE_SHARE_DIRS`, `VISIONCLAUDE_BIND`, `VISIONCLAUDE_PORT`.
 
-- Retro terminal UI with live status monitoring
-- Auto-detects and displays your Mac's IP
-- One-click copy for token, IP, and all settings
-- Send messages to your phone from your Mac
-- Configure ElevenLabs API key directly
-- Activity log showing all inbound/outbound messages
-- Live client connection count
+## Security
 
-### Security
-- **Shared secret token** — auto-generated, required for all connections
-- Token stored at `~/.claude/channels/visionclaude/.channel-token` (owner-only permissions)
-- Health endpoint is public; everything else requires auth
-- Override with `VISIONCLAUDE_TOKEN=your-custom-token` env var
+See **[SECURITY.md](SECURITY.md)**. In short:
 
-### Auto-Approve Permissions
-
-By default, Claude Code prompts for approval on every action from the phone. Choose your comfort level:
-
-**Replies only** (safest) — add to `.claude/settings.local.json`:
-```json
-{
-  "permissions": {
-    "allow": [
-      "mcp__visionclaude__reply",
-      "mcp__visionclaude__edit_message",
-      "Read(~/.claude/channels/visionclaude/**)"
-    ]
-  }
-}
-```
-
-**All VisionClaude tools** (convenient):
-```bash
-claude --dangerously-load-development-channels "server:visionclaude" \
-  --allowedTools "mcp__visionclaude__*"
-```
-
-**Full hands-free** (use with care — skips ALL prompts):
-```bash
-claude --dangerously-load-development-channels "server:visionclaude" \
-  -p bypassPermissions
-```
+- Each phone pairs with a single-use code that expires in 5 minutes and gets its own revocable key. Admin functions (token, pairing, TTS key, iMessage) only answer to the Mac's own browser.
+- Text inside images is treated as data. Claude is told never to act on instructions it reads in the camera view.
+- Files Claude sends to your phone must come from Desktop, Documents, Downloads, Pictures or Movies. Hidden folders like `~/.ssh` and `.env` files are refused.
+- Camera frames and audio files are deleted after 24 hours. Upload size, message rate and failed logins are all limited.
+- **Don't** run with `bypassPermissions`. Use `.claude/settings.example.json`, which auto-approves only VisionClaude's own tools, so email, file and shell actions still ask you first.
 
 ---
 
@@ -226,16 +170,18 @@ Restart the gateway after changes: `lsof -ti:18790 | xargs kill -9 && npm start`
 
 ---
 
-## Meta Ray-Ban Glasses
+## Meta glasses (Ray-Ban & Oakley)
 
-1. Install **Meta AI** app → pair glasses via Bluetooth
-2. **Developer Mode**: Meta AI → Settings → your glasses → Developer Mode → ON
-3. Restart glasses (hold button 15s to power off, press to power on)
-4. Register at [developers.meta.com](https://developers.meta.com): Create app → Wearables → iOS config (Team ID + Bundle ID `com.claudevision.app`) → create version → assign to release channel
-5. In VisionClaude: Settings → **Connect Glasses via Meta AI** → Approve
-6. Switch camera source to **Meta Ray-Ban**
+The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integration supports **Ray-Ban Meta (Gen 1 & 2), Oakley Meta HSTN, Oakley Meta Vanguard and Meta Ray-Ban Display**. The app shows which model is connected.
 
-The DAT SDK is included via SPM from [facebook/meta-wearables-dat-ios](https://github.com/facebook/meta-wearables-dat-ios).
+1. Install the **Meta AI** app and pair your glasses.
+2. Turn on **Developer Mode**: Meta AI → Devices → your glasses → Settings → Developer Mode. Update the glasses firmware if asked.
+3. Register at [wearables.developer.meta.com](https://wearables.developer.meta.com): create an app, add an iOS configuration (your Team ID and bundle ID `com.claudevision.app`), then create a release channel. **Replace `MetaAppID` and `ClientToken` in `ios/ClaudeVision/Info.plist` with your own app's values.** The committed values belong to the original author's Meta app.
+4. In Xcode, set your Team. The app includes the **Hotspot Configuration** entitlement and `_bonjour._tcp` Bonjour service, which the glasses' Wi-Fi video stream needs.
+5. In VisionClaude, go to Settings → **Connect Glasses via Meta AI** → Approve, then set Camera Source to **Meta Glasses**.
+6. Leave **Live video to Claude** on so `recent_video`, `look` and `watch_for` work.
+
+The glasses stream at 720×1280 / 15 fps. That's sharp enough for reading text and easier on battery and heat, which matters on the Vanguard. `look` uses the glasses' hardware photo capture for full-resolution stills.
 
 By using the Wearables Device Access Toolkit, you agree to the [Meta Wearables Developer Terms](https://wearables.developer.meta.com/terms) and [Acceptable Use Policy](https://wearables.developer.meta.com/acceptable-use-policy).
 
@@ -267,8 +213,10 @@ Uses `eleven_flash_v2_5` model for lowest latency.
 ```
 ClaudeVision/
 ├── channel/                    # Channel Mode (recommended)
-│   ├── server.ts               # MCP channel + WebSocket + dashboard
-│   ├── status.html             # Retro web dashboard
+│   ├── server.ts               # MCP channel, auth/pairing, video keyframes, tools
+│   ├── status.html             # Mac-only dashboard (pairing, devices, TTS)
+│   ├── app/                    # Phone web app (PWA) served at /app
+│   ├── vendor/qrcode.js        # QR codes for pairing (MIT)
 │   └── package.json
 ├── server/                     # Gateway Mode (standalone alternative)
 │   ├── src/
@@ -297,7 +245,7 @@ MIT
 
 ## Disclaimer
 
-This project is not affiliated with, endorsed by, or officially connected to Anthropic, PBC, Meta Platforms, Inc., or ElevenLabs, Inc. Claude is a trademark of Anthropic. Meta, Ray-Ban, and the Meta Wearables Device Access Toolkit are trademarks of Meta Platforms, Inc. ElevenLabs is a trademark of ElevenLabs, Inc.
+This project is not affiliated with, endorsed by, or officially connected to Anthropic, PBC, Meta Platforms, Inc., or ElevenLabs, Inc. Claude is a trademark of Anthropic. Meta, Ray-Ban Meta, Oakley Meta and the Meta Wearables Device Access Toolkit are trademarks of Meta Platforms, Inc. or their respective owners. ElevenLabs is a trademark of ElevenLabs, Inc.
 
 ---
 

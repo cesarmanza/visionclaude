@@ -27,13 +27,14 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>VisionClaude uses speech recognition to transcribe your voice for Claude.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>VisionClaude connects to the Claude Gateway server on your local network.</string>
+	<string>VisionClaude connects to Claude on your Mac and streams video from your Meta glasses over Wi-Fi.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp</string>
+		<string>_bonjour._tcp</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>VisionClaude uses Bluetooth to connect to Meta Ray-Ban Smart Glasses.</string>
+	<string>VisionClaude uses Bluetooth to connect to your Meta glasses (Ray-Ban Meta or Oakley Meta).</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -68,7 +69,7 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>VisionClaude uses Bluetooth to receive audio from Meta Ray-Ban Smart Glasses.</string>
+	<string>VisionClaude uses Bluetooth to receive audio from your Meta glasses.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

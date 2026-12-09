@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VisionClaude">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<title>VisionClaude</title>
+<style>
+  :root { --bg:#0b0b0c; --panel:#161618; --line:#2a2a2e; --text:#f2f2f3; --dim:#9a9aa1; --accent:#FF9500; --ok:#34c759; --warn:#ffcc00; --bad:#ff453a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; overscroll-behavior: none; }
+  body { display:flex; flex-direction:column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .hidden { display:none !important; }
+
+  header { display:flex; align-items:center; gap:10px; padding:10px 16px; }
+  header h1 { font-size:17px; font-weight:600; margin:0; flex:1; letter-spacing:-0.2px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--bad); flex:none; }
+  .dot.ok { background:var(--ok); } .dot.wait { background:var(--warn); }
+  .iconbtn { background:none; border:0; color:var(--dim); font-size:22px; padding:6px; cursor:pointer; }
+
+  #stage { position:relative; margin:0 12px; border-radius:18px; overflow:hidden; background:#000; aspect-ratio: 3/4; max-height:48vh; flex:none; }
+  #video, #snapPreview { width:100%; height:100%; object-fit:cover; display:block; }
+  #stageEmpty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--dim); text-align:center; padding:20px; font-size:15px; }
+  .chip { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .chip .rec { width:7px; height:7px; border-radius:50%; background:var(--bad); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity:.3 } }
+  #status { position:absolute; bottom:10px; left:10px; right:10px; background:rgba(0,0,0,.65); border-radius:12px; padding:8px 12px; font-size:14px; color:#ffd59a; }
+
+  #log { flex:1; overflow-y:auto; padding:12px 14px 4px; display:flex; flex-direction:column; gap:8px; -webkit-overflow-scrolling: touch; }
+  .msg { max-width:86%; padding:9px 13px; border-radius:18px; white-space:pre-wrap; word-wrap:break-word; font-size:15.5px; }
+  .me { align-self:flex-end; background:var(--accent); color:#1a1000; border-bottom-right-radius:6px; }
+  .claude { align-self:flex-start; background:var(--panel); border:1px solid var(--line); border-bottom-left-radius:6px; }
+  .sys { align-self:center; color:var(--dim); font-size:13px; }
+  .msg a { color:inherit; }
+  .msg .att { display:block; margin-top:6px; font-size:14px; }
+
+  #controls { padding:8px 12px 12px; display:flex; align-items:center; gap:10px; }
+  #text { flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:22px; padding:11px 16px; font-size:16px; outline:none; }
+  #mic { width:64px; height:64px; border-radius:50%; border:0; background:var(--accent); color:#1a1000; font-size:28px; flex:none; box-shadow: 0 4px 18px rgba(255,149,0,.35); cursor:pointer; }
+  #mic.listening { background:var(--bad); color:#fff; box-shadow: 0 0 0 8px rgba(255,69,58,.25); }
+  #send, #snap { width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:19px; flex:none; cursor:pointer; }
+  #snap.armed { border-color:var(--accent); color:var(--accent); }
+
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; z-index:10; }
+  .sheet .card { width:100%; background:var(--panel); border-radius:20px 20px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); max-height:85vh; overflow-y:auto; }
+  .card h2 { margin:0 0 12px; font-size:19px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:15.5px; }
+  .row small { display:block; color:var(--dim); font-size:12.5px; }
+  .row:last-of-type { border-bottom:0; }
+  select, .card input[type=text] { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:15px; }
+  .btn { width:100%; margin-top:14px; padding:13px; border-radius:12px; border:0; font-size:16px; font-weight:600; background:var(--accent); color:#1a1000; cursor:pointer; }
+  .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn.danger { background:transparent; border:1px solid var(--bad); color:var(--bad); }
+  .note { color:var(--dim); font-size:13.5px; margin-top:10px; }
+  input[type=checkbox] { width:22px; height:22px; accent-color: var(--accent); }
+
+  #pair { position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column; justify-content:center; padding:28px; gap:14px; z-index:20; }
+  #pair h2 { margin:0; font-size:26px; }
+  #pair p { margin:0; color:var(--dim); }
+  #pairCode { font: 600 28px/1 ui-monospace, Menlo, monospace; letter-spacing:4px; text-transform:uppercase; text-align:center; padding:14px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; outline:none; }
+  #pairErr { color:var(--bad); min-height:20px; }
+</style>
+</head>
+<body>
+
+<div id="pair" class="hidden">
+  <h2>Pair with your Mac</h2>
+  <p>On your Mac, open the VisionClaude dashboard and press <b>Pair a phone</b>. Scan the QR code, or type the 8-character code here.</p>
+  <input id="pairCode" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345">
+  <button class="btn" id="pairBtn">Pair</button>
+  <div id="pairErr"></div>
+</div>
+
+<header>
+  <span class="dot" id="conn"></span>
+  <h1>VisionClaude</h1>
+  <button class="iconbtn" id="openSettings" aria-label="Settings">⚙︎</button>
+</header>
+
+<div id="stage">
+  <video id="video" playsinline muted autoplay class="hidden"></video>
+  <img id="snapPreview" class="hidden" alt="">
+  <div id="stageEmpty">
+    <div style="font-size:40px">👁</div>
+    <div id="stageMsg">Starting camera…</div>
+  </div>
+  <div class="chip hidden" id="liveChip"><span class="rec"></span><span id="liveText">LIVE</span></div>
+  <div id="status" class="hidden"></div>
+</div>
+
+<div id="log" aria-live="polite"></div>
+
+<div id="controls">
+  <button id="snap" aria-label="Attach camera view" title="Attach camera view">📷</button>
+  <input id="text" placeholder="Ask Claude…" enterkeyhint="send" autocomplete="off">
+  <button id="send" class="hidden" aria-label="Send">↑</button>
+  <button id="mic" aria-label="Talk">🎙</button>
+</div>
+<input id="fileSnap" type="file" accept="image/*" capture="environment" class="hidden">
+
+<div class="sheet hidden" id="settings">
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="row"><div>Live video to Claude<small>Low-res feed; Claude can look back ~2 min or watch for things</small></div><input type="checkbox" id="optLive"></div>
+    <div class="row"><div>Attach view when I speak<small>Claude only reads it if the question is visual</small></div><input type="checkbox" id="optAttach"></div>
+    <div class="row"><div>Speak replies</div><input type="checkbox" id="optVoice"></div>
+    <div class="row"><div>Hands-free<small>Start listening again after each reply</small></div><input type="checkbox" id="optHandsFree"></div>
+    <div class="row"><div>Camera</div><select id="optCam"><option value="environment">Back</option><option value="user">Front</option></select></div>
+    <div class="row"><div>Live frame rate</div><select id="optFps"><option value="2000">0.5 fps (battery)</option><option value="1000">1 fps</option><option value="500">2 fps (motion)</option></select></div>
+    <p class="note" id="envNote"></p>
+    <p class="note">Meta glasses (Ray-Ban or Oakley) paired to this phone over Bluetooth work as the mic and speaker here. To use the <b>glasses camera</b>, use the native iOS app, which streams it through Meta's Device Access Toolkit.</p>
+    <p class="note" id="deviceNote"></p>
+    <button class="btn ghost" id="closeSettings">Done</button>
+    <button class="btn danger" id="unpair">Unpair this phone</button>
+  </div>
+</div>
+
+<audio id="player" playsinline></audio>
+<script src="/app/app.js"></script>
+</body>
+</html>

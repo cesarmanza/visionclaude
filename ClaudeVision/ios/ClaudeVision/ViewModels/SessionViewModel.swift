@@ -58,6 +58,7 @@ class SessionViewModel: ObservableObject {
         self.bridge = ClaudeBridge(config: config)
         setupBindings()
         setupBridgeCallbacks()
+        setupVideoStreaming()
         setupCodeDetection()
         rayBanManager.startMonitoringRegistration()
         speechManager.configureElevenLabs(
@@ -130,11 +131,47 @@ class SessionViewModel: ObservableObject {
             }
         }
 
+        // Claude called `look`: answer with a fresh full-resolution still.
+        bridge.onCaptureRequest = { [weak self] id in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                switch self.activeFrameSource {
+                case .rayBan:
+                    let photo = await self.rayBanManager.capturePhoto()
+                    self.bridge.sendCaptureResult(id: id, image: photo, source: "rayban")
+                case .iPhone:
+                    self.bridge.sendCaptureResult(id: id, image: self.cameraManager.latestFrame, source: "iphone")
+                }
+            }
+        }
+
         bridge.onDisconnect = { [weak self] in
             Task { @MainActor in
                 self?.state = .disconnected
             }
         }
+    }
+
+    // MARK: - Live Video Stream
+
+    /// Forward the active camera's frames (≈1 per `videoFrameInterval`) to the
+    /// Mac as a low-res live feed. The server does scene-change detection, so
+    /// Claude only ever looks at frames that matter. Toggle in Settings.
+    private func setupVideoStreaming() {
+        Publishers.Merge(
+            cameraManager.$latestFrame.compactMap { $0 }.map { ($0, FrameSourceType.iPhone) },
+            rayBanManager.$latestFrame.compactMap { $0 }.map { ($0, FrameSourceType.rayBan) }
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] frame, kind in
+            guard let self,
+                  UserDefaults.standard.object(forKey: "streamVideo") as? Bool ?? true,
+                  self.isConnected,
+                  self.bridge.mode == .channel,
+                  kind == self.activeFrameSource else { return }
+            self.bridge.streamFrame(frame, source: kind == .rayBan ? "rayban" : "iphone")
+        }
+        .store(in: &cancellables)
     }
 
     // MARK: - QR/Barcode Detection
