@@ -1,0 +1,116 @@
+# Builds the iOS app on a GitHub-hosted Mac (Xcode 26.x) and runs the unit
+# tests on the iOS Simulator against Meta MockDeviceKit "simulated glasses".
+# No Apple account or signing needed — signing is disabled for CI builds.
+name: iOS build & test
+
+on:
+  push:
+    paths: ["ClaudeVision/ios/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ClaudeVision/ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # only used to publish build logs to the ci-logs branch
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      PROJECT: ClaudeVision.xcodeproj
+      SCHEME: ClaudeVision
+    defaults:
+      run:
+        working-directory: ClaudeVision/ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest stable Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26.*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          mkdir -p "$GITHUB_WORKSPACE/ci-logs"
+          xcodebuild -version > "$GITHUB_WORKSPACE/ci-logs/xcode-version.txt"
+
+      - name: Install XcodeGen + xcbeautify
+        run: brew install xcodegen xcbeautify
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: ClaudeVision/ios/.spm
+          key: spm-${{ runner.os }}-${{ hashFiles('ClaudeVision/ios/project.yml') }}
+
+      - name: Resolve packages
+        run: xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme "$SCHEME" -clonedSourcePackagesDirPath .spm
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" \
+            -destination 'generic/platform=iOS' \
+            -clonedSourcePackagesDirPath .spm -derivedDataPath .dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/build-device.log" | xcbeautify --renderer github-actions
+
+      - name: Test on iOS Simulator (simulated Oakley / Ray-Ban glasses, ad-hoc signed)
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; n=[x['name'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(sorted(n)[-1])")
+          echo "Simulator: $SIM" | tee "$GITHUB_WORKSPACE/ci-logs/simulator.txt"
+          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -clonedSourcePackagesDirPath .spm -derivedDataPath .dd \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/test-simulator.log" | xcbeautify --renderer github-actions
+
+      - name: Summarize
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          cd ci-logs
+          {
+            echo "commit ${{ github.sha }}"
+            cat xcode-version.txt simulator.txt 2>/dev/null
+            for f in build-device.log test-simulator.log; do
+              [ -f "$f" ] || continue
+              echo "===== $f"
+              grep -E "error:|\*\* (BUILD|TEST) (SUCCEEDED|FAILED)|Test Case .*(passed|failed)|XCTAssert|Executed [0-9]+ test|failed \(|Testing failed|warning: .*(deprecated|unavailable)" "$f" | sort -u | head -300
+            done
+          } > SUMMARY.txt
+          cat SUMMARY.txt
+          cat SUMMARY.txt >> "$GITHUB_STEP_SUMMARY"
+          for f in *.log; do tail -n 400 "$f" > "${f%.log}.tail.txt"; rm "$f"; done
+
+      - name: Publish logs to ci-logs branch
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir /tmp/logs && cp -r ci-logs/. /tmp/logs/
+          cd /tmp/logs
+          git init -q -b ci-logs
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "iOS CI logs for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
+
+  channel-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ClaudeVision/channel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run test

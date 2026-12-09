@@ -15,6 +15,8 @@ struct SettingsView: View {
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
     @AppStorage("streamVideo") private var streamVideo = true
+    @AppStorage(SimulatedGlasses.enabledKey) private var simulatedGlasses = SimulatedGlasses.defaultOn
+    @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
 
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
@@ -413,8 +415,33 @@ struct SettingsView: View {
                     .foregroundStyle(rayBanManager.isRegistered ? .green : accentColor)
             }
 
+            // Simulated glasses (Meta MockDeviceKit) — test without hardware
+            HStack(spacing: 14) {
+                settingIcon("wand.and.stars", color: .purple)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Simulated glasses")
+                    Text("Test without hardware (Meta MockDeviceKit)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: $simulatedGlasses).labelsHidden()
+            }
+            if simulatedGlasses {
+                Picker(selection: $simulatedModel) {
+                    ForEach(SimulatedGlasses.models, id: \.rawValue) { model in
+                        Text(model.name).tag(model.rawValue)
+                    }
+                } label: {
+                    HStack(spacing: 14) {
+                        settingIcon("eyeglasses", color: .gray)
+                        Text("Model")
+                    }
+                }
+            }
+
             // Connect button
-            if !rayBanManager.isRegistered {
+            if !rayBanManager.isRegistered && !simulatedGlasses {
                 Button {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     onConnectGlasses()
@@ -456,6 +483,8 @@ struct SettingsView: View {
                 } else {
                     Text("Registered but stream not active. Make sure glasses are powered on with hinges open, and Developer Mode is enabled.")
                 }
+            } else if simulatedGlasses {
+                Text("Simulated glasses are on. Switch Camera Source away and back to Meta Glasses to apply a change.")
             } else {
                 Text("Pair your Meta glasses (Ray-Ban Meta, Oakley Meta HSTN or Oakley Meta Vanguard) to use their camera as a live video source.")
             }

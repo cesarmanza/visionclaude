@@ -2,8 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Meta glasses stream video over Wi-Fi; the Device Access Toolkit needs this. -->
+	<!-- Meta glasses stream video over a Wi-Fi network the glasses host (Device Access Toolkit requirement). -->
 	<key>com.apple.developer.networking.HotspotConfiguration</key>
+	<true/>
+	<!-- Matches Meta's CameraAccess sample. -->
+	<key>com.apple.developer.networking.wifi-info</key>
 	<true/>
 </dict>
 </plist>

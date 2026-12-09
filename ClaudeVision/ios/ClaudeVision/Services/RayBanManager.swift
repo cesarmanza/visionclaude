@@ -23,6 +23,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     @Published private(set) var isRunning: Bool = false
     @Published private(set) var connectionStatus: FrameSourceStatus = .disconnected
     @Published var frameCount: Int = 0
+    /// Diagnostics: frames the SDK delivered, and how many couldn't be decoded yet.
+    @Published private(set) var framesReceived: Int = 0
+    @Published private(set) var undecodedFrames: Int = 0
+    @Published private(set) var streamStates: [String] = []
 
     let sourceType: FrameSourceType = .rayBan
 
@@ -30,6 +34,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     @Published var glassesName: String = "Not Connected"
     @Published var glassesModel: DeviceType = .unknown
+    /// Friendly model name ("Oakley Meta Vanguard"), independent of the user's custom device name.
+    @Published var glassesModelName: String = ""
     @Published var hasActiveDevice: Bool = false
     @Published var registrationState: String = "unregistered"
     @Published var isRegistered: Bool = false
@@ -47,6 +53,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     private var sessionTask: Task<Void, Never>?
     private var registrationTask: Task<Void, Never>?
     private var photoContinuation: CheckedContinuation<Data?, Never>?
+    private let decoder = GlassesFrameDecoder()
 
     private var frameInterval: TimeInterval = 1.0
     private var jpegQuality: CGFloat = 0.5
@@ -58,6 +65,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         self.frameInterval = frameInterval
         self.jpegQuality = jpegQuality
     }
+
+    /// Display names for every glasses model this SDK version knows about.
+    static var supportedModelNames: [String] { DeviceType.allCases.map(displayName(for:)) }
 
     static func displayName(for type: DeviceType) -> String {
         switch type {
@@ -75,6 +85,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - Registration (MUST complete before streaming)
 
     func startMonitoringRegistration() {
+        guard WearablesSDK.isConfigured else {
+            connectionStatus = .error("Meta glasses SDK unavailable: \(WearablesSDK.configureError ?? "not configured")")
+            return
+        }
         let wearables = Wearables.shared
         registrationTask = Task { @MainActor in
             for await state in wearables.registrationStateStream() {
@@ -100,7 +114,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     }
 
     func register() async {
-        guard !isRegistered else { return }
+        guard !isRegistered, WearablesSDK.isConfigured else { return }
         do {
             print("[Glasses] Starting registration with Meta AI...")
             connectionStatus = .connecting
@@ -115,6 +129,23 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     func start() throws {
         guard !isRunning, sessionTask == nil else { return }
+
+        guard WearablesSDK.isConfigured else {
+            connectionStatus = .error("Meta glasses SDK unavailable: \(WearablesSDK.configureError ?? "not configured")")
+            return
+        }
+
+        // Simulated glasses (Meta MockDeviceKit): Simulator default, or Settings toggle.
+        if SimulatedGlasses.isRequested {
+            do {
+                try SimulatedGlasses.enable(model: SimulatedGlasses.requestedModel)
+            } catch {
+                connectionStatus = .error("Simulated glasses failed: \(error.localizedDescription)")
+                return
+            }
+        } else if SimulatedGlasses.isActive {
+            SimulatedGlasses.disable()
+        }
 
         applyRegistration(Wearables.shared.registrationState)
         guard isRegistered else {
@@ -134,6 +165,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.hasActiveDevice = deviceId != nil
                 if let deviceId, let device = wearables.deviceForIdentifier(deviceId) {
                     self.glassesModel = device.deviceType()
+                    self.glassesModelName = Self.displayName(for: self.glassesModel)
                     let name = device.name
                     self.glassesName = name.isEmpty ? Self.displayName(for: self.glassesModel) : name
                 } else {
@@ -144,16 +176,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
         sessionTask = Task { @MainActor in
             defer { self.sessionTask = nil }
-            // 1. Camera permission (opens Meta AI only if not yet granted)
-            do {
-                if try await wearables.checkPermissionStatus(.camera) != .granted {
-                    guard try await wearables.requestPermission(.camera) == .granted else {
-                        self.connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
-                        return
-                    }
-                }
-            } catch {
-                print("[Glasses] Permission check failed: \(error) — trying anyway (Developer Mode)")
+            // 1. Give the SDK up to 5 s to see the glasses (a freshly paired
+            //    simulated pair takes about a second), then create the session.
+            for _ in 0..<50 where selector.activeDevice == nil {
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
 
             // 2. Device session → wait until started
@@ -186,9 +212,24 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 return
             }
 
-            // 3. Camera capability. 720×1280 @ 15 fps: sharp enough for Claude,
-            //    gentler on battery and heat than 30 fps (matters on Vanguard).
-            let config = StreamConfiguration(videoCodec: .raw, resolution: .high, frameRate: 15)
+            // 3. Camera permission, once the session is up (Meta's documented order).
+            //    Opens the Meta AI app only if it hasn't been granted yet.
+            do {
+                if try await wearables.checkPermissionStatus(.camera) != .granted {
+                    guard try await wearables.requestPermission(.camera) == .granted else {
+                        self.connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
+                        session.stop()
+                        return
+                    }
+                }
+            } catch {
+                print("[Glasses] Permission check failed: \(error.localizedDescription) — trying anyway (Developer Mode)")
+            }
+
+            // 4. Camera capability. 720×1280 @ 15 fps HEVC: sharp enough for Claude,
+            //    gentler on battery and heat than 30 fps (matters on Vanguard), and
+            //    HEVC keeps streaming while the app is backgrounded (raw pauses).
+            let config = StreamConfiguration(videoCodec: .hvc1, resolution: .high, frameRate: 15)
             let camera: Camera?
             do {
                 camera = try session.addCamera(config: config)
@@ -212,6 +253,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         stateToken = stream.statePublisher.listen { [weak self] state in
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                self.streamStates.append("\(state)")
+                print("[Glasses] Stream state: \(state)")
                 switch state {
                 case .streaming:
                     self.isRunning = true
@@ -227,10 +270,18 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             }
         }
 
+        let decoder = self.decoder
         frameToken = stream.videoFramePublisher.listen { [weak self] frame in
-            guard let image = frame.makeUIImage() else { return }
+            // Decode off the main thread; every HEVC frame must pass through the
+            // decoder (inter-frame dependencies), even ones we don't keep.
+            let image = decoder.image(from: frame.sampleBuffer)
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                self.framesReceived += 1
+                guard let image else {
+                    self.undecodedFrames += 1
+                    return
+                }
                 self.latestImage = image
                 self.frameCount += 1
                 let now = Date()
@@ -303,7 +354,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         latestFrame = nil
         latestImage = nil
         glassesName = "Not Connected"
+        glassesModelName = ""
         hasActiveDevice = false
+        framesReceived = 0
+        undecodedFrames = 0
+        streamStates = []
     }
 
     func consumeFrame() -> Data? {
