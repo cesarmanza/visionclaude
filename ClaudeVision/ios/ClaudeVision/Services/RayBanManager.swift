@@ -155,6 +155,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         }
 
         connectionStatus = .connecting
+        endSession()                       // drop anything left from an earlier attempt
+        deviceMonitorTask?.cancel()
         let wearables = Wearables.shared
         let selector = AutoDeviceSelector(wearables: wearables)
         self.deviceSelector = selector
@@ -183,11 +185,24 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             }
 
             // 2. Device session → wait until started
-            let session: DeviceSession
-            do {
-                session = try wearables.createSession(deviceSelector: selector)
-            } catch {
-                self.connectionStatus = .error("Could not create glasses session: \(error.localizedDescription)")
+            var created: DeviceSession?
+            for attempt in 1...2 {
+                do {
+                    created = try wearables.createSession(deviceSelector: selector)
+                    break
+                } catch DeviceSessionError.sessionAlreadyExists where attempt == 1 {
+                    // A session from an earlier attempt is still open: release it and retry once.
+                    print("[Glasses] Session already exists — releasing it and retrying")
+                    self.endSession()
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                } catch {
+                    self.fail("Could not create glasses session: \(error.localizedDescription). " +
+                              "Close other apps using the glasses camera, then tap Glasses again.")
+                    return
+                }
+            }
+            guard let session = created else {
+                self.fail("Glasses are busy in another session. Close the Meta AI camera view, then tap Glasses again.")
                 return
             }
             self.deviceSession = session
@@ -195,11 +210,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             do {
                 try session.start()
             } catch DeviceSessionError.datAppOnTheGlassesUpdateRequired {
-                self.connectionStatus = .error("Update the glasses app in Meta AI, then try again.")
+                self.fail("Update the glasses app in Meta AI, then try again.")
                 try? await wearables.openDATGlassesAppUpdate()
                 return
             } catch {
-                self.connectionStatus = .error("Glasses session failed: \(error.localizedDescription)")
+                self.fail("Glasses session failed: \(error.localizedDescription)")
                 return
             }
             var started = false
@@ -208,7 +223,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 if state == .stopped { break }
             }
             guard started, !Task.isCancelled else {
-                self.connectionStatus = .error("Glasses not available. Unfold them, put them on, and check Bluetooth.")
+                self.fail("Glasses not available. Unfold them, put them on, and check that Developer Mode is on in Meta AI.")
                 return
             }
 
@@ -217,8 +232,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             do {
                 if try await wearables.checkPermissionStatus(.camera) != .granted {
                     guard try await wearables.requestPermission(.camera) == .granted else {
-                        self.connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
-                        session.stop()
+                        self.fail("Camera permission denied. Grant it in the Meta AI app.")
                         return
                     }
                 }
@@ -234,11 +248,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             do {
                 camera = try session.addCamera(config: config)
             } catch {
-                self.connectionStatus = .error("Camera unavailable: \(error.localizedDescription)")
+                self.fail("Camera unavailable: \(error.localizedDescription)")
                 return
             }
             guard let camera else {
-                self.connectionStatus = .error("Camera unavailable on these glasses.")
+                self.fail("Camera unavailable on these glasses.")
                 return
             }
             self.camera = camera
@@ -333,21 +347,35 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         }
     }
 
-    func stop() {
-        sessionTask?.cancel()
-        sessionTask = nil
+    /// Releases the camera and device session (camera first, then session).
+    /// Called on stop and on every failed start, so a half-open session from a
+    /// failed attempt can never block the next one ("session already exists").
+    private func endSession() {
         camera?.stop()          // cascades to the stream
         deviceSession?.stop()   // then the parent session
         stateToken = nil
         frameToken = nil
         errorToken = nil
         photoToken = nil
-        if let cont = photoContinuation { photoContinuation = nil; cont.resume(returning: nil) }
-        deviceMonitorTask?.cancel()
-        deviceMonitorTask = nil
         camera = nil
         stream = nil
         deviceSession = nil
+    }
+
+    /// Fails a start attempt: releases what was opened and shows the reason.
+    private func fail(_ message: String) {
+        endSession()
+        isRunning = false
+        connectionStatus = .error(message)
+    }
+
+    func stop() {
+        sessionTask?.cancel()
+        sessionTask = nil
+        endSession()
+        if let cont = photoContinuation { photoContinuation = nil; cont.resume(returning: nil) }
+        deviceMonitorTask?.cancel()
+        deviceMonitorTask = nil
         deviceSelector = nil
         isRunning = false
         connectionStatus = .disconnected
