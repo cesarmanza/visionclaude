@@ -20,7 +20,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 60
     env:
       PROJECT: ClaudeVision.xcodeproj
       SCHEME: ClaudeVision
@@ -62,15 +62,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/build-device.log" | xcbeautify --renderer github-actions
 
-      - name: Test on iOS Simulator (simulated Oakley / Ray-Ban glasses)
+      - name: Test on iOS Simulator (simulated Oakley / Ray-Ban glasses, ad-hoc signed)
         run: |
           set -o pipefail
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; n=[x['name'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(sorted(n)[-1])")
           echo "Simulator: $SIM" | tee "$GITHUB_WORKSPACE/ci-logs/simulator.txt"
           xcodebuild test -project "$PROJECT" -scheme "$SCHEME" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
             -destination "platform=iOS Simulator,name=$SIM" \
             -clonedSourcePackagesDirPath .spm -derivedDataPath .dd \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/test-simulator.log" | xcbeautify --renderer github-actions
 
       - name: Summarize

@@ -4,12 +4,7 @@ import MWDATCore
 @main
 struct ClaudeVisionApp: App {
     init() {
-        do {
-            try Wearables.configure()
-            print("[App] DAT SDK configured")
-        } catch {
-            print("[App] DAT SDK configuration failed: \(error)")
-        }
+        WearablesSDK.configure()
     }
 
     var body: some Scene {
@@ -25,6 +20,7 @@ struct ClaudeVisionApp: App {
                     }
 
                     print("[App] Received DAT SDK callback: \(url)")
+                    guard WearablesSDK.isConfigured else { return }
                     Task {
                         do {
                             _ = try await Wearables.shared.handleUrl(url)

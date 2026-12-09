@@ -60,7 +60,12 @@ final class GlassesPipelineTests: XCTestCase {
         try await runPipeline(expectedName: "Ray-Ban Meta")
     }
 
+    func testSDKConfiguredAtLaunch() {
+        XCTAssertTrue(WearablesSDK.isConfigured, "Wearables.configure() failed: \(WearablesSDK.configureError ?? "?")")
+    }
+
     private func runPipeline(expectedName: String) async throws {
+        try XCTSkipUnless(WearablesSDK.isConfigured, "SDK not configured: \(WearablesSDK.configureError ?? "?")")
         let modelID = try XCTUnwrap(SimulatedGlasses.models.first { $0.name == expectedName }?.rawValue)
         UserDefaults.standard.set(modelID, forKey: SimulatedGlasses.modelKey)
         let manager = RayBanManager()

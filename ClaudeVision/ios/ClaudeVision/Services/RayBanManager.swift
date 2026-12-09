@@ -80,6 +80,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - Registration (MUST complete before streaming)
 
     func startMonitoringRegistration() {
+        guard WearablesSDK.isConfigured else {
+            connectionStatus = .error("Meta glasses SDK unavailable: \(WearablesSDK.configureError ?? "not configured")")
+            return
+        }
         let wearables = Wearables.shared
         registrationTask = Task { @MainActor in
             for await state in wearables.registrationStateStream() {
@@ -105,7 +109,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     }
 
     func register() async {
-        guard !isRegistered else { return }
+        guard !isRegistered, WearablesSDK.isConfigured else { return }
         do {
             print("[Glasses] Starting registration with Meta AI...")
             connectionStatus = .connecting
@@ -120,6 +124,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     func start() throws {
         guard !isRunning, sessionTask == nil else { return }
+
+        guard WearablesSDK.isConfigured else {
+            connectionStatus = .error("Meta glasses SDK unavailable: \(WearablesSDK.configureError ?? "not configured")")
+            return
+        }
 
         // Simulated glasses (Meta MockDeviceKit): Simulator default, or Settings toggle.
         if SimulatedGlasses.isRequested {
