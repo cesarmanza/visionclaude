@@ -23,6 +23,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     @Published private(set) var isRunning: Bool = false
     @Published private(set) var connectionStatus: FrameSourceStatus = .disconnected
     @Published var frameCount: Int = 0
+    /// Diagnostics: frames the SDK delivered, and how many couldn't be decoded yet.
+    @Published private(set) var framesReceived: Int = 0
+    @Published private(set) var undecodedFrames: Int = 0
+    @Published private(set) var streamStates: [String] = []
 
     let sourceType: FrameSourceType = .rayBan
 
@@ -49,6 +53,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     private var sessionTask: Task<Void, Never>?
     private var registrationTask: Task<Void, Never>?
     private var photoContinuation: CheckedContinuation<Data?, Never>?
+    private let decoder = GlassesFrameDecoder()
 
     private var frameInterval: TimeInterval = 1.0
     private var jpegQuality: CGFloat = 0.5
@@ -183,7 +188,13 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 print("[Glasses] Permission check failed: \(error) — trying anyway (Developer Mode)")
             }
 
-            // 2. Device session → wait until started
+            // 2. Give the SDK up to 5 s to see the glasses (a freshly paired
+            //    simulated pair takes about a second), then create the session.
+            for _ in 0..<50 where selector.activeDevice == nil {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+
+            // 3. Device session → wait until started
             let session: DeviceSession
             do {
                 session = try wearables.createSession(deviceSelector: selector)
@@ -213,9 +224,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 return
             }
 
-            // 3. Camera capability. 720×1280 @ 15 fps: sharp enough for Claude,
-            //    gentler on battery and heat than 30 fps (matters on Vanguard).
-            let config = StreamConfiguration(videoCodec: .raw, resolution: .high, frameRate: 15)
+            // 4. Camera capability. 720×1280 @ 15 fps HEVC: sharp enough for Claude,
+            //    gentler on battery and heat than 30 fps (matters on Vanguard), and
+            //    HEVC keeps streaming while the app is backgrounded (raw pauses).
+            let config = StreamConfiguration(videoCodec: .hvc1, resolution: .high, frameRate: 15)
             let camera: Camera?
             do {
                 camera = try session.addCamera(config: config)
@@ -239,6 +251,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         stateToken = stream.statePublisher.listen { [weak self] state in
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                self.streamStates.append("\(state)")
+                print("[Glasses] Stream state: \(state)")
                 switch state {
                 case .streaming:
                     self.isRunning = true
@@ -254,10 +268,18 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             }
         }
 
+        let decoder = self.decoder
         frameToken = stream.videoFramePublisher.listen { [weak self] frame in
-            guard let image = frame.makeUIImage() else { return }
+            // Decode off the main thread; every HEVC frame must pass through the
+            // decoder (inter-frame dependencies), even ones we don't keep.
+            let image = decoder.image(from: frame.sampleBuffer)
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                self.framesReceived += 1
+                guard let image else {
+                    self.undecodedFrames += 1
+                    return
+                }
                 self.latestImage = image
                 self.frameCount += 1
                 let now = Date()
@@ -332,6 +354,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         glassesName = "Not Connected"
         glassesModelName = ""
         hasActiveDevice = false
+        framesReceived = 0
+        undecodedFrames = 0
+        streamStates = []
     }
 
     func consumeFrame() -> Data? {

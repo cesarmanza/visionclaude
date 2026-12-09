@@ -78,7 +78,7 @@ final class GlassesPipelineTests: XCTestCase {
         while manager.latestFrame == nil, Date() < deadline {
             try await Task.sleep(nanoseconds: 250_000_000)
         }
-        XCTAssertNotNil(manager.latestFrame, "No frame from simulated \(modelID). Status: \(manager.connectionStatus)")
+        XCTAssertNotNil(manager.latestFrame, "No frame from simulated \(modelID). Status: \(manager.connectionStatus); delivered \(manager.framesReceived), undecoded \(manager.undecodedFrames), states \(manager.streamStates)")
         XCTAssertTrue(manager.isRunning)
         XCTAssertEqual(manager.glassesModelName, expectedName)
         if let frame = manager.latestFrame {
