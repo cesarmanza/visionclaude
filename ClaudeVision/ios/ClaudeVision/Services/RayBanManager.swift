@@ -30,6 +30,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     @Published var glassesName: String = "Not Connected"
     @Published var glassesModel: DeviceType = .unknown
+    /// Friendly model name ("Oakley Meta Vanguard"), independent of the user's custom device name.
+    @Published var glassesModelName: String = ""
     @Published var hasActiveDevice: Bool = false
     @Published var registrationState: String = "unregistered"
     @Published var isRegistered: Bool = false
@@ -58,6 +60,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         self.frameInterval = frameInterval
         self.jpegQuality = jpegQuality
     }
+
+    /// Display names for every glasses model this SDK version knows about.
+    static var supportedModelNames: [String] { DeviceType.allCases.map(displayName(for:)) }
 
     static func displayName(for type: DeviceType) -> String {
         switch type {
@@ -146,6 +151,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.hasActiveDevice = deviceId != nil
                 if let deviceId, let device = wearables.deviceForIdentifier(deviceId) {
                     self.glassesModel = device.deviceType()
+                    self.glassesModelName = Self.displayName(for: self.glassesModel)
                     let name = device.name
                     self.glassesName = name.isEmpty ? Self.displayName(for: self.glassesModel) : name
                 } else {
@@ -315,6 +321,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         latestFrame = nil
         latestImage = nil
         glassesName = "Not Connected"
+        glassesModelName = ""
         hasActiveDevice = false
     }
 

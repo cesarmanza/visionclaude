@@ -1,34 +1,33 @@
 import XCTest
 import UIKit
-import MWDATCore
-import MWDATMockDevice
 @testable import ClaudeVision
 
 /// Runs on the iOS Simulator in CI with Meta's MockDeviceKit standing in for
-/// real glasses — no hardware needed.
+/// real glasses — no hardware needed. The tests drive the SDK only through
+/// app code (SimulatedGlasses, RayBanManager) so there is exactly one copy of
+/// the SDK in the process: the app's, configured at launch.
 @MainActor
 final class GlassesPipelineTests: XCTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        try? Wearables.configure()
         UserDefaults.standard.set(true, forKey: SimulatedGlasses.enabledKey)
     }
 
     override func tearDown() async throws {
         UserDefaults.standard.removeObject(forKey: SimulatedGlasses.enabledKey)
         UserDefaults.standard.removeObject(forKey: SimulatedGlasses.modelKey)
-        await MockDeviceKit.shared.disable()
+        SimulatedGlasses.disable()
         try await super.tearDown()
     }
 
     // MARK: - Pure logic
 
-    func testDisplayNamesCoverRayBanAndOakley() {
-        XCTAssertEqual(RayBanManager.displayName(for: .rayBanMeta), "Ray-Ban Meta")
-        XCTAssertEqual(RayBanManager.displayName(for: .oakleyMetaHSTN), "Oakley Meta HSTN")
-        XCTAssertEqual(RayBanManager.displayName(for: .oakleyMetaVanguard), "Oakley Meta Vanguard")
-        XCTAssertEqual(RayBanManager.displayName(for: .metaRayBanDisplay), "Meta Ray-Ban Display")
+    func testSDKSupportsRayBanAndOakleyModels() {
+        let names = RayBanManager.supportedModelNames
+        for expected in ["Ray-Ban Meta", "Oakley Meta HSTN", "Oakley Meta Vanguard", "Meta Ray-Ban Display"] {
+            XCTAssertTrue(names.contains(expected), "SDK device types missing \(expected): \(names)")
+        }
     }
 
     func testConnectionURLsKeepTokenOutAndUseTLSForTailscale() {
@@ -54,15 +53,16 @@ final class GlassesPipelineTests: XCTestCase {
     // MARK: - Glasses pipeline on simulated hardware
 
     func testSimulatedOakleyVanguardStreamsAndCapturesPhoto() async throws {
-        try await runPipeline(model: .oakleyMetaVanguard, expected: .oakleyMetaVanguard)
+        try await runPipeline(modelID: "oakleyMetaVanguard", expectedName: "Oakley Meta Vanguard")
     }
 
     func testSimulatedRayBanStreams() async throws {
-        try await runPipeline(model: .rayBanMeta, expected: .rayBanMeta)
+        try await runPipeline(modelID: "rayBanMeta", expectedName: "Ray-Ban Meta")
     }
 
-    private func runPipeline(model: GlassesModel, expected: DeviceType) async throws {
-        UserDefaults.standard.set(model.rawValue, forKey: SimulatedGlasses.modelKey)
+    private func runPipeline(modelID: String, expectedName: String) async throws {
+        XCTAssertTrue(SimulatedGlasses.models.contains { $0.rawValue == modelID }, "unknown simulated model \(modelID)")
+        UserDefaults.standard.set(modelID, forKey: SimulatedGlasses.modelKey)
         let manager = RayBanManager()
         manager.configure(frameInterval: 0.2, jpegQuality: 0.6)
         manager.startMonitoringRegistration()
@@ -73,9 +73,9 @@ final class GlassesPipelineTests: XCTestCase {
         while manager.latestFrame == nil, Date() < deadline {
             try await Task.sleep(nanoseconds: 250_000_000)
         }
-        XCTAssertNotNil(manager.latestFrame, "No frame from simulated \(model.rawValue). Status: \(manager.connectionStatus)")
+        XCTAssertNotNil(manager.latestFrame, "No frame from simulated \(modelID). Status: \(manager.connectionStatus)")
         XCTAssertTrue(manager.isRunning)
-        XCTAssertEqual(manager.glassesModel, expected)
+        XCTAssertEqual(manager.glassesModelName, expectedName)
         if let frame = manager.latestFrame {
             XCTAssertNotNil(UIImage(data: frame), "Frame is not a decodable JPEG")
         }

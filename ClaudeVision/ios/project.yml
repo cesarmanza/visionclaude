@@ -55,12 +55,10 @@ targets:
     platform: iOS
     sources:
       - ClaudeVisionTests
+    # Tests drive the SDK only through app code. Linking the SDK here too would
+    # load a second, unconfigured copy of MWDATCore inside the test bundle.
     dependencies:
       - target: ClaudeVision
-      - package: meta-wearables-dat-ios
-        product: MWDATCore
-      - package: meta-wearables-dat-ios
-        product: MWDATMockDevice
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

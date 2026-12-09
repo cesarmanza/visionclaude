@@ -79,9 +79,18 @@ On the dashboard, press **Pair a phone** and scan the QR code. In Safari, tap **
 
 ### 3b. Native iOS app (needed for the glasses camera)
 
+Requires Xcode 26.4+ (Meta's toolkit needs Swift 6.3). The Xcode project is generated from `ClaudeVision/ios/project.yml`:
+
 ```bash
-cd ClaudeVision && ./setup.sh
+brew install xcodegen
+cd ClaudeVision/ios && xcodegen generate && open ClaudeVision.xcodeproj
 ```
+
+In Xcode, choose your Team under **Signing & Capabilities** and run on your iPhone. `./setup.sh` does the same steps interactively.
+
+**No glasses yet? No problem.** The app includes **simulated glasses** (Meta's MockDeviceKit). It's on by default in the iOS Simulator; on a phone, turn it on in **Settings → Meta Glasses → Simulated glasses** and pick Oakley Meta Vanguard, HSTN, Ray-Ban Meta or Ray-Ban Display. The full glasses pipeline (session, live stream, photo capture, `look`, `recent_video`) then runs on a test feed.
+
+**CI:** every push that touches `ClaudeVision/ios` builds the app on a GitHub-hosted Mac (`macos-26`), unsigned, and runs the unit tests on the iOS Simulator against simulated Oakley and Ray-Ban glasses (`.github/workflows/ios.yml`). Build summaries are published to the `ci-logs` branch.
 
 In the app, go to **Settings** and set **Host** to your Mac's `.ts.net` name (the app switches to HTTPS automatically) or its Wi-Fi IP, **Port** to `18790`, and **Channel Token** to the token shown on the dashboard. Then see [Meta glasses](#meta-glasses-ray-ban--oakley) below.
 
@@ -176,8 +185,8 @@ The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integr
 
 1. Install the **Meta AI** app and pair your glasses.
 2. Turn on **Developer Mode**: Meta AI → Devices → your glasses → Settings → Developer Mode. Update the glasses firmware if asked.
-3. Register at [wearables.developer.meta.com](https://wearables.developer.meta.com): create an app, add an iOS configuration (your Team ID and bundle ID `com.claudevision.app`), then create a release channel. **Replace `MetaAppID` and `ClientToken` in `ios/ClaudeVision/Info.plist` with your own app's values.** The committed values belong to the original author's Meta app.
-4. In Xcode, set your Team. The app includes the **Hotspot Configuration** entitlement and `_bonjour._tcp` Bonjour service, which the glasses' Wi-Fi video stream needs.
+3. With Developer Mode on, nothing else is needed: `META_APP_ID` is `0` in `project.yml`, which tells the toolkit to skip attestation. To distribute to other people later, register at [wearables.developer.meta.com](https://wearables.developer.meta.com) and set `META_APP_ID` and `CLIENT_TOKEN` in `project.yml` to your app's values.
+4. In Xcode, set your Team. The app already has what Meta's guide requires for Bluetooth LE + Wi-Fi streaming: the Hotspot Configuration and Wi-Fi Information entitlements, `_bonjour._tcp`, and the `bluetooth-central` background mode.
 5. In VisionClaude, go to Settings → **Connect Glasses via Meta AI** → Approve, then set Camera Source to **Meta Glasses**.
 6. Leave **Live video to Claude** on so `recent_video`, `look` and `watch_for` work.
 
