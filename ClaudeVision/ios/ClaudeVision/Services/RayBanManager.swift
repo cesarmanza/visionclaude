@@ -176,25 +176,13 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
         sessionTask = Task { @MainActor in
             defer { self.sessionTask = nil }
-            // 1. Camera permission (opens Meta AI only if not yet granted)
-            do {
-                if try await wearables.checkPermissionStatus(.camera) != .granted {
-                    guard try await wearables.requestPermission(.camera) == .granted else {
-                        self.connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
-                        return
-                    }
-                }
-            } catch {
-                print("[Glasses] Permission check failed: \(error) — trying anyway (Developer Mode)")
-            }
-
-            // 2. Give the SDK up to 5 s to see the glasses (a freshly paired
+            // 1. Give the SDK up to 5 s to see the glasses (a freshly paired
             //    simulated pair takes about a second), then create the session.
             for _ in 0..<50 where selector.activeDevice == nil {
                 try? await Task.sleep(nanoseconds: 100_000_000)
             }
 
-            // 3. Device session → wait until started
+            // 2. Device session → wait until started
             let session: DeviceSession
             do {
                 session = try wearables.createSession(deviceSelector: selector)
@@ -222,6 +210,20 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             guard started, !Task.isCancelled else {
                 self.connectionStatus = .error("Glasses not available. Unfold them, put them on, and check Bluetooth.")
                 return
+            }
+
+            // 3. Camera permission, once the session is up (Meta's documented order).
+            //    Opens the Meta AI app only if it hasn't been granted yet.
+            do {
+                if try await wearables.checkPermissionStatus(.camera) != .granted {
+                    guard try await wearables.requestPermission(.camera) == .granted else {
+                        self.connectionStatus = .error("Camera permission denied. Grant it in the Meta AI app.")
+                        session.stop()
+                        return
+                    }
+                }
+            } catch {
+                print("[Glasses] Permission check failed: \(error.localizedDescription) — trying anyway (Developer Mode)")
             }
 
             // 4. Camera capability. 720×1280 @ 15 fps HEVC: sharp enough for Claude,

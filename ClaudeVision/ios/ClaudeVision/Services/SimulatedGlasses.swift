@@ -59,10 +59,13 @@ enum SimulatedGlasses {
         glasses.don()
 
         let camera = glasses.services.camera
+        // Test feed: HEVC (hvc1) like the glasses' own stream, 540×960 @ 30 fps.
         if let feed = Bundle.main.url(forResource: "SimulatedGlassesFeed", withExtension: "mp4") {
             camera.setCameraFeed(fileURL: feed)
+            print("[SimulatedGlasses] Camera feed: \(feed.lastPathComponent)")
         } else {
             camera.setCameraFeed(cameraFacing: .back)
+            print("[SimulatedGlasses] No bundled feed — using the phone's back camera")
         }
         if let photo = Bundle.main.url(forResource: "SimulatedGlassesPhoto", withExtension: "jpg") {
             camera.setCapturedImage(fileURL: photo)
