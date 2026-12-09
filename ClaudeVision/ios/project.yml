@@ -3,7 +3,7 @@
 # (ClaudeVision.xcodeproj is generated, not committed.)
 name: ClaudeVision
 options:
-  bundleIdPrefix: com.claudevision
+  bundleIdPrefix: com.cesarmanza
   deploymentTarget:
     iOS: "17.2"          # Meta Device Access Toolkit sample apps target 17.2+
   xcodeVersion: "26.4"   # Toolkit 1.x requires Xcode 26.4+ / Swift 6.3+
@@ -42,7 +42,7 @@ targets:
         INFOPLIST_FILE: ClaudeVision/Info.plist
         CODE_SIGN_ENTITLEMENTS: ClaudeVision/ClaudeVision.entitlements
         GENERATE_INFOPLIST_FILE: NO
-        PRODUCT_BUNDLE_IDENTIFIER: com.claudevision.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.cesarmanza.visionclaude
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
@@ -62,7 +62,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: com.claudevision.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.cesarmanza.visionclaude.tests
 
 schemes:
   ClaudeVision:
