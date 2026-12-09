@@ -41,6 +41,14 @@
 - CSP, nosniff, no-referrer and frame-deny headers. Bonus: the master token is no longer printed to logs.
 - Hardcoded `/Users/mrdulasolutions/...` paths and the default host `MR-DULA-SOLUTIONS.local` replaced.
 
+## iOS build (verified on a real Mac build machine)
+- **Continuous build on GitHub Actions** (`.github/workflows/ios.yml`, `macos-26` runner, Xcode 26.6): XcodeGen → unsigned iPhone build → unit tests on the iOS Simulator. Summaries go to the `ci-logs` branch. Status: **build succeeded, 6/6 tests passing**.
+- **Simulated glasses** via Meta's MockDeviceKit: on by default in the Simulator, a toggle and model picker in Settings on a phone. Tests stream from a simulated Oakley Meta Vanguard and Ray-Ban Meta and take a photo.
+- **HEVC glasses stream** with an on-device VideoToolbox decoder. It uses less Wi-Fi than raw frames and keeps streaming while the app is in the background.
+- **Fixes found by building for real:** the app crashed if Meta's SDK failed to start (now it shows an error instead); camera permission is now checked after the session starts, in Meta's documented order; the app waits for the glasses to appear before opening a session.
+- **Meta's iOS setup, followed exactly:** Bluetooth LE + Wi-Fi keys, `bluetooth-central` and `processing` background modes, Wi-Fi Information and Hotspot entitlements, the legacy Bluetooth Classic accessory entries removed, `META_APP_ID = 0` (Developer Mode, so the original author's Meta app ID is no longer needed), iOS 17.2+.
+- `ClaudeVision.xcodeproj` is generated from `project.yml` and no longer committed.
+
 ## Not changed
 - Gateway Mode (`ClaudeVision/server`) is untouched.
-- The iOS Swift changes were written against the SDK 1.1 interface files and Meta's official guides, but **have not been compiled here** (no Xcode in this environment). Build in Xcode and expect possibly a small fix or two.
+- Installing on your own iPhone still needs Xcode on your Mac and your Apple ID as the signing team (CI builds are unsigned).
