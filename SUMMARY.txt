@@ -1,0 +1,9 @@
+commit 035f8c2de2fd3ab3efa3391f3e6f5d795216972c
+Xcode 26.6
+Build version 17F113
+Simulator: iPhone Air
+===== build-device.log
+** BUILD SUCCEEDED **
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift:23:36: warning: 'allowBluetooth' was deprecated in iOS 8.0: renamed to 'AVAudioSession.CategoryOptions.allowBluetoothHFP'
+===== test-simulator.log
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift:23:36: warning: 'allowBluetooth' was deprecated in iOS 8.0: renamed to 'AVAudioSession.CategoryOptions.allowBluetoothHFP'

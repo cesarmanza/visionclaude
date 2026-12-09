@@ -1,0 +1,400 @@
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Resources/SimulatedGlassesPhoto.jpg /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app
+
+CpResource /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/SimulatedGlassesFeed.mp4 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Resources/SimulatedGlassesFeed.mp4 (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Resources/SimulatedGlassesFeed.mp4 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATMockDevice.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATMockDevice.xcframework/ios-arm64/MWDATMockDevice.framework (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -bitcode-strip all -bitcode-strip-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip -resolve-src-symlinks -remove-static-executable /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATMockDevice.xcframework/ios-arm64/MWDATMockDevice.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATMockDevice.xcframework/ios-arm64/MWDATMockDevice.framework/MWDATMockDevice -r -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATMockDevice.framework/MWDATMockDevice
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCore.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -bitcode-strip all -bitcode-strip-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip -resolve-src-symlinks -remove-static-executable /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/MWDATCore -r -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCore.framework/MWDATCore
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCamera.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -bitcode-strip all -bitcode-strip-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip -resolve-src-symlinks -remove-static-executable /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.spm/checkouts/meta-wearables-dat-ios/MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework/MWDATCamera -r -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCamera.framework/MWDATCamera
+
+CompileAssetCatalogVariant thinned /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Preview\ Content/Preview\ Assets.xcassets (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Preview\ Content/Preview\ Assets.xcassets --compile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 17.2 --platform iphoneos
+/* com.apple.actool.document.warnings */
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets:./AppIcon.appiconset/[][universal][][][][1x][][][][][2d][1024.png]: warning: The app icon set "AppIcon" has 9 unassigned children.
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets:./AppIcon.appiconset/[][universal][][][][1x][][][][][2d][1024.png]: warning: The app icon set "AppIcon" has 9 unassigned children.
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets:./AppIcon.appiconset/[][universal][][][][1x][][][][][2d][1024.png]: warning: The app icon set "AppIcon" has 9 unassigned children.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver ClaudeVision normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ClaudeVision -Onone @/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.2 -g -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -F /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-generated-files.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-own-target-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-project-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/include -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-Swift.h -working-directory /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_stdarg-3GMMJE64BEIWW26XUQ1TJ4NY4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_stddef-CLPF6YJ4IBBUL93AN1PNJALOT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/SwiftShims-CM9WWBDN5JAHZ8D7W8G2Y4WEW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_stdbool-33O6R621LKF2NTGW8T8DT420O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_SwiftConcurrencyShims-F3PBX82TRWWG519VY5MS76DYO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/ptrcheck-C7SXREJ1C86NVW89B4CIE5ZYR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/DeveloperToolsSupport-9UOCNLRGUYSBAL3OO5EB4EOBF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_AvailabilityInternal-A0SJKKPJLDPAAG91FA1CIBX5I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_float-WYWR8WWP7X90Q7NV6DP3RFNL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/ptrauth-2O4Z8A514ZSCREEY35NNQBYWX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_DarwinFoundation1-4DYLTIHDCPIYUN04L5G4GIGXU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_DarwinFoundation2-8UTHIBDAW95DYUYRTNOESYJKG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_limits-AVMFPPEFXA6YMAL5XDYUFPULB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/ExtensionFoundation-9UL2ODUDBJ6D90J9M60IKKL9J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_tgmath-9O3HKDWMDDGWFCLC7GU9EBKBV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/sys_types-B8XM1EJRB5810CBI2I2JPIAPN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_stdint-2PT9U0A2KJW45TW5J55MJ1AA0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_stdatomic-EBALTBS10ACZY0QN2X7RZ79XS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_intrinsics-C4NAMOFT0MRB0NZGTK78C2CPM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_DarwinFoundation3-EBNU29OF1EJU0CFKUJX6DTZNL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_Builtin_inttypes-4LZRKW8TJ1B7F2MGQRFJFHIZ0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Darwin-8QSF9DNDKP2UQ9R0Q3RCTVNWK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/simd-AIMWF55SW5E57MNLQSQVHZKEL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/MachO-596LGY5YXYFKY9KYXWJ5N1P8C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/ObjectiveC-2JKTCF2SSGLKD470I8SM1EM3A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/os_object-6UUKNEEJQM4WR82GHA6UE0JL5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Spatial-6CZFKNX8ZGRA97G8HTNY1LVZB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/os_workgroup-C7VQDKP17G2FJ0E57R6NJINVA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Dispatch-7L81GIU36Y6NM71M6I6C2UR07.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreFoundation-1YG2UBV5YJEVLYQO6PVO79IG4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/dnssd-EZG3KVH7NULATK1RJTNBVT9EI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/XPC-5PUZBUSBB0JTK4Q7EH0UCVDVM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Security-B0TGY8FRSX3UBFQN26JOJLTIV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreGraphics-3V8EAZZ43XQ6RADC4KOY5LO03.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/os-8E5CR1L9K6WWJQ7KOIINOV8OF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CFNetwork-5HBE054EEJUPHAITPJK0A26UU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreAudioTypes-BVABMHJYJQ0D1JB5LX36SRVM3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreText-2Q9ARZ09JD6UNAYB2XIWKTN6M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Foundation-1MYCMRI3J4WRWM1IW5QXQSMS1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreAudio-3X7YDMBH7ORXQ2O6QINY7EE5C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/ImageIO-1LTXVDTZGNC9MOYMDXM8FC1I9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/LocalAuthentication-EZTCTJ3A5TRUFP8NQFLAVTCE7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreTransferable-3KTWS3EZXCSUPLDETO8JV8J3B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/DataDetection-8XQ2ZMKCYQXMEBF5UO5OE6VNG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Network-8S6MF348K49DQH3PG7NMLJP4B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/OSLog-D4SNCQPNVEQO1BH3Q7IGUEROF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreData-ACEMLNR4SQXQXGQ31HUQW0HJY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/FileProvider-1VFPI50M4LR2MLU2IA82VXI4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Symbols-53SEJVRN22O26KTYF5EG0A4SB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/AVRouting-9UI6R78XU3M6AOR2YOFGTYICO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/RelevanceKit-8BDIUDYSMAIIL18H794P2FJH8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/UniformTypeIdentifiers-3V9NEOAGN42G30BAP0RG9LVV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/UserNotifications-94ECP65U7IAGASZ1HF98H8V0Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Accessibility-58JY85GC3JWN79OMDY0P5CCMG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/AppIntents-BUC8LAGGPXBEP05GXD2JDUWVQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreSpotlight-C8E5GL7C8BVR3Q0623QBU6ZI9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/UIUtilities-5BNLOP1GIA584PR0OQPWFPTAN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreBluetooth-E8YKDRICZ6VDTZ8YKC4PRHSNB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/IOSurface-1FB7IVBYTQ8P3R59X5GJMZTFF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreMIDI-9OEDNLLCRPM5VGT0AH6EMJ25V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/_LocationEssentials-8UH5ZK8HD8VC427WYTI8XAKSJ.pcm
+
+LinkAssetCatalog /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Assets.xcassets /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Preview\ Content/Preview\ Assets.xcassets (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app --plist-output /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Assets.car (in target 'ClaudeVision' from project 'ClaudeVision')
+note: Emplaced /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/AppIcon60x60@2x.png (in target 'ClaudeVision' from project 'ClaudeVision')
+note: Emplaced /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/AppIcon76x76@2x~ipad.png (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Metal-F17NGCFNTFOLOTC6JK9CMB0EE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/OpenGLES-4C5S5RH6262U5C6MCUS53GT74.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreLocation-4JLLB0O6TQN5YW5K528BPTZPI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/AudioToolbox-Z6IR44KB67JVC94DB7LK13ER.pcm
+
+ProcessInfoPlistFile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Info.plist /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Info.plist (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-infoPlistUtility /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCamera.framework -scanforprivacyfile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATCore.framework -scanforprivacyfile /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks/MWDATMockDevice.framework -requiredArchitecture arm64 -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Info.plist
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreVideo-94H3FDKOGOYHE98S2WZ3UGCAU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreImage-DC5I663OG6DITC6INX6S46R9T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/QuartzCore-7JKQ30UJDERCGQ8SQX4176JNI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/CoreMedia-DOW9X0RQ8FVB4TM7C09LHDPV0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/SwiftUICore-3163AQ3IEI8397PCV2SPTHXNG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/AVFAudio-8IPFPUWPMCB0UOK0RJ2CUCE9U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/VideoToolbox-BWX8GUKTDJ9334DVG0CPN7WRK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/UIKit-3JEQABB2PXQBS1ZIKTOCZIPBQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/MediaToolbox-1BUEE8P6PRJJ8MEYUM9WDLH2T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/AVFoundation-2K04KTO743PZV7TT811NVLQXD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Speech-4TRVHXPJ4F62I9VX0URUVCT6H.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/MWDATCore-1KEQAQIFE1ZZR.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/SwiftUI-595EDQZ5HBIXWEHSQODO8TZSH.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/MWDATCamera-T0ZPSNLLT3B1.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/MWDATMockDevice-22EJ8FJ6CVJTT.swiftmodule
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ClaudeVision (in target 'ClaudeVision' from project 'ClaudeVision')
+
+EmitSwiftModule normal arm64 (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 Compiling\ SimulatedGlasses.swift,\ SpeechManager.swift,\ TranscriptView.swift,\ VisionMode.swift,\ WearablesSDK.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/SimulatedGlasses.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/SpeechManager.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/TranscriptView.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/VisionMode.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/WearablesSDK.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/SimulatedGlasses.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/SpeechManager.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/TranscriptView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/VisionMode.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/WearablesSDK.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 Compiling\ AudioSessionManager.swift,\ CameraManager.swift,\ ChatModels.swift,\ ClaudeBridge.swift,\ ClaudeConfig.swift,\ ClaudeVisionApp.swift,\ ContentView.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/CameraManager.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ChatModels.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/ClaudeBridge.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ClaudeConfig.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/ClaudeVisionApp.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/ContentView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift:23:36: warning: 'allowBluetooth' was deprecated in iOS 8.0: renamed to 'AVAudioSession.CategoryOptions.allowBluetoothHFP'
+            ? [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
+                                   ^
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/AudioSessionManager.swift:23:36: note: use 'AVAudioSession.CategoryOptions.allowBluetoothHFP' instead
+            ? [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
+                                   ^~~~~~~~~~~~~~
+                                   AVAudioSession.CategoryOptions.allowBluetoothHFP
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/CameraManager.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/CameraManager.swift:135:19: warning: main actor-isolated property 'captureSession' can not be referenced from a Sendable closure
+            self?.captureSession.startRunning()
+                  ^
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/CameraManager.swift:29:9: note: property declared here
+    let captureSession = AVCaptureSession()
+        ^
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ChatModels.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/ClaudeBridge.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ClaudeConfig.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/ClaudeVisionApp.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/ContentView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 Compiling\ FrameSource.swift,\ GlassesFrameDecoder.swift,\ ModeManager.swift,\ RayBanManager.swift,\ SessionViewModel.swift,\ SettingsView.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/FrameSource.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/GlassesFrameDecoder.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ModeManager.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/RayBanManager.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/ViewModels/SessionViewModel.swift /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/SettingsView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/FrameSource.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/GlassesFrameDecoder.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Models/ModeManager.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Services/RayBanManager.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/ViewModels/SessionViewModel.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/ClaudeVision/Views/SettingsView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ClaudeVision (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftDriver\ Compilation\ Requirements ClaudeVision normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ClaudeVision -Onone @/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.2 -g -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -F /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-generated-files.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-own-target-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-project-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/include -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-Swift.h -working-directory /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling SimulatedGlasses.swift, SpeechManager.swift, TranscriptView.swift, VisionMode.swift, WearablesSDK.swift, GeneratedAssetSymbols.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/ClaudeVision-Swift.h /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-Swift.h (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-Swift.h -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/ClaudeVision-Swift.h
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftdoc (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftdoc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.abi.json (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.abi.json /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftsourceinfo (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftsourceinfo /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling FrameSource.swift, GlassesFrameDecoder.swift, ModeManager.swift, RayBanManager.swift, SessionViewModel.swift, SettingsView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftDriverJobDiscovery normal arm64 Compiling AudioSessionManager.swift, CameraManager.swift, ChatModels.swift, ClaudeBridge.swift, ClaudeConfig.swift, ClaudeVisionApp.swift, ContentView.swift (in target 'ClaudeVision' from project 'ClaudeVision')
+
+SwiftDriver\ Compilation ClaudeVision normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ClaudeVision -Onone @/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.2 -g -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -F /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/SDKStatCaches.noindex/iphoneos26.5-23F81a-688ef53f1462e2c8f657fdc38a81448fee66e23052a0157c865c76b268046726.sdkstatcache -output-file-map /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-generated-files.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-own-target-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-project-headers.hmap -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/include -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-Swift.h -working-directory /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision.debug.dylib normal (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.2 -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -F/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -filelist /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.LinkFileList -install_name @rpath/ClaudeVision.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.swiftmodule @/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework MWDATCore -framework MWDATCamera -framework MWDATMockDevice -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-ExecutorLinkFileList-normal-arm64.txt (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    construct-stub-executor-link-file-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'ClaudeVision' from project 'ClaudeVision')
+
+Ld /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision normal (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.2 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -F/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision.debug.dylib -o /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision
+
+CopySwiftLibs /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision.debug.dylib --scan-folder /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks --scan-folder /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/PlugIns --scan-folder /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/SystemExtensions --scan-folder /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Extensions --platform iphoneos --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.bsd38w/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.bsd38w/Metal.xctoolchain --module-name ClaudeVision --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.2 --bundle-identifier com.cesarmanza.visionclaude --output /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app --target-triple arm64-apple-ios17.2 --binary-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/ClaudeVision --dependency-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision_dependency_info.dat --stringsdata-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.SwiftFileList --metadata-file-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/Objects-normal/arm64/ClaudeVision.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-09 08:38:05.611 appintentsmetadataprocessor[2415:10887] Starting appintentsmetadataprocessor export
+2026-12-09 08:38:05.683 appintentsmetadataprocessor[2415:10887] Writing Metadata.appintents
+2026-12-09 08:38:05.683 appintentsmetadataprocessor[2415:10887] Metadata root: /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Metadata.appintents
+
+AppIntentsSSUTraining (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Info.plist --temp-dir-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ssu --bundle-id com.cesarmanza.visionclaude --product-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app --extracted-metadata-path /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Metadata.appintents --metadata-file-list /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ClaudeVision.DependencyMetadataFileList --source-file /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Info.plist --archive-ssu-assets
+2026-12-09 08:38:05.744 appintentsnltrainingprocessor[2416:10894] Parsing options for appintentsnltrainingprocessor
+2026-12-09 08:38:05.745 appintentsnltrainingprocessor[2416:10894] Starting AppIntents SSU YAML Generation
+2026-12-09 08:38:05.777 appintentsnltrainingprocessor[2416:10894] Training 'Start ${+applicationName}|Turn on ${+applicationName}' for en
+2026-12-09 08:38:05.777 appintentsnltrainingprocessor[2416:10894] Training Negative Phrases '' for en
+2026-12-09 08:38:05.777 appintentsnltrainingprocessor[2416:10894] Application name 'VisionClaude' for en
+2026-12-09 08:38:05.797 appintentsnltrainingprocessor[2416:10894] Generated AppIntents SSU YAML files in file:///Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Intermediates.noindex/ClaudeVision.build/Debug-iphoneos/ClaudeVision.build/ssu/
+2026-12-09 08:38:05.797 appintentsnltrainingprocessor[2416:10894] Copied AppIntents SSU YAML files to file:///Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Metadata.appintents/
+Archiving all locales.
+[------------------------------------------------------------] 0% archiving en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived en[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Metadata.appintents/nlu
+/Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app/Metadata.appintents/nlu/0e9d4aff92a02c8d61e5e77c258ba2bb.version
+
+
+RegisterExecutionPolicyException /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app
+
+Validate /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    builtin-validationUtility /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app (in target 'ClaudeVision' from project 'ClaudeVision')
+    cd /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios
+    /usr/bin/touch -c /Users/runner/work/visionclaude/visionclaude/ClaudeVision/ios/.dd/Build/Products/Debug-iphoneos/ClaudeVision.app
+
+** BUILD SUCCEEDED **
+
