@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import AudioToolbox
 
 enum SessionState: String {
     case disconnected = "Disconnected"
@@ -104,11 +105,37 @@ class SessionViewModel: ObservableObject {
     private var questionPhoto: Data?
     private var questionPhotoTakenAt: Date?
 
+    // MARK: - Pictures on request
+
+    /// Settings → "Only take pictures when asked" (on by default). Claude gets
+    /// a picture only when your words ask for one ("take a picture", "what am
+    /// I looking at", "read this", …); other questions go as text, and no live
+    /// video is sent. Off: a picture goes with every question, plus the feed.
+    static let picturesOnRequestKey = "picturesOnRequest"
+    static var picturesOnRequest: Bool {
+        UserDefaults.standard.object(forKey: picturesOnRequestKey) as? Bool ?? true
+    }
+
+    private static let pictureRequest = try! NSRegularExpression(
+        pattern: #"\b(pic|pics|picture|pictures|photo|photos|snap|snapshot|camera|look|looking|see|seeing|show you|read|scan|identify|what(['’]s| is) (this|that|it|here)|what does (it|this|that) say|in front of me)\b"#,
+        options: [.caseInsensitive]
+    )
+
+    static func asksForPicture(_ text: String) -> Bool {
+        pictureRequest.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
     private func prepareQuestionPhoto(for text: String) {
         guard activeFrameSource == .rayBan, !text.isEmpty, !questionPhotoPending,
               rayBanManager.frameCount > 0 else { return }
+        // Pictures on request: start the photo as soon as you ask for one.
+        if Self.picturesOnRequest && !Self.asksForPicture(text) { return }
         // A photo from an earlier, abandoned question is stale.
         if let taken = questionPhotoTakenAt, Date().timeIntervalSince(taken) < 15, questionPhoto != nil { return }
+        startQuestionPhoto()
+    }
+
+    private func startQuestionPhoto() {
         questionPhoto = nil
         questionPhotoPending = true
         questionPhotoTakenAt = Date()
@@ -118,22 +145,34 @@ class SessionViewModel: ObservableObject {
             self.questionPhoto = photo.flatMap { data in
                 UIImage(data: data).flatMap { ClaudeBridge.downscale($0, maxEdge: 1600).jpegData(compressionQuality: 0.85) }
             }
+            if self.questionPhoto != nil {
+                AudioServicesPlaySystemSound(1108) // camera shutter
+            }
             self.questionPhotoPending = false
         }
     }
 
-    /// The photo started when you began talking, if it's ready now or within
-    /// 1.5 s; otherwise nil and the latest video frame is used.
-    private func takeQuestionPhoto() async -> Data? {
-        let deadline = Date().addingTimeInterval(1.5)
+    /// The glasses photo for this question. `startIfNeeded` takes one now if
+    /// none is under way; waits up to `maxWait` for it, else nil (the caller
+    /// then uses the latest video frame).
+    private func takeQuestionPhoto(maxWait: TimeInterval, startIfNeeded: Bool) async -> Data? {
+        if startIfNeeded, !questionPhotoPending, questionPhoto == nil, rayBanManager.isRunning {
+            startQuestionPhoto()
+        }
+        let deadline = Date().addingTimeInterval(maxWait)
         while questionPhotoPending && Date() < deadline {
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
         let photo = questionPhoto
         questionPhoto = nil
         questionPhotoTakenAt = nil
-        if photo != nil { print("[Session] Using glasses photo for this question") }
+        print(photo != nil ? "[Session] Using glasses photo for this question" : "[Session] No glasses photo ready")
         return photo
+    }
+
+    private func discardQuestionPhoto() {
+        questionPhoto = nil
+        questionPhotoTakenAt = nil
     }
 
     // MARK: - Hands-free Start
@@ -267,6 +306,7 @@ class SessionViewModel: ObservableObject {
         .sink { [weak self] frame, kind in
             guard let self,
                   UserDefaults.standard.object(forKey: "streamVideo") as? Bool ?? true,
+                  !Self.picturesOnRequest,
                   self.isConnected,
                   self.bridge.mode == .channel,
                   kind == self.activeFrameSource else { return }
@@ -484,18 +524,24 @@ class SessionViewModel: ObservableObject {
         let modeContext = modeManager.activeMode.systemPrompt
         let fullText = "[Mode: \(modeManager.activeMode.name)] \(modeContext)\n\nUser: \(text)"
 
-        // Grab latest frame
+        // A picture only when asked for (or always, if that setting is off)
+        let wantsPicture = !Self.picturesOnRequest || Self.asksForPicture(text)
         var image: Data?
         let source: String
         switch activeFrameSource {
         case .iPhone:
-            image = cameraManager.consumeFrame()
+            image = wantsPicture ? cameraManager.consumeFrame() : nil
             source = "iphone"
         case .rayBan:
-            if let photo = await takeQuestionPhoto() {
-                image = photo
+            if wantsPicture {
+                let onRequest = Self.picturesOnRequest
+                if let photo = await takeQuestionPhoto(maxWait: onRequest ? 8 : 1.5, startIfNeeded: onRequest) {
+                    image = photo
+                } else {
+                    image = rayBanManager.consumeFrame()
+                }
             } else {
-                image = rayBanManager.consumeFrame()
+                discardQuestionPhoto()
             }
             source = "rayban"
         }

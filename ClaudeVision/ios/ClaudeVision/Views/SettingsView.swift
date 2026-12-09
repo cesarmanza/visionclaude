@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
     @AppStorage("streamVideo") private var streamVideo = true
+    @AppStorage(SessionViewModel.picturesOnRequestKey) private var picturesOnRequest = true
     @AppStorage(SimulatedGlasses.enabledKey) private var simulatedGlasses = SimulatedGlasses.defaultOn
     @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
     @ObservedObject private var voiceLaunch = VoiceLaunch.shared
@@ -339,6 +340,20 @@ struct SettingsView: View {
             }
 
             HStack(spacing: 14) {
+                settingIcon("camera.fill", color: .orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Only take pictures when asked")
+                    Text(picturesOnRequest
+                         ? "Claude gets a picture when you say things like \"take a picture\", \"what am I looking at\" or \"read this\". Other questions go as text."
+                         : "Off: a picture goes with every question, plus the live feed below.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: $picturesOnRequest).labelsHidden()
+            }
+
+            HStack(spacing: 14) {
                 settingIcon("video.badge.waveform", color: .orange)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Live video to Claude")
@@ -348,7 +363,9 @@ struct SettingsView: View {
                 }
                 Spacer()
                 Toggle("", isOn: $streamVideo).labelsHidden()
+                    .disabled(picturesOnRequest)
             }
+            .opacity(picturesOnRequest ? 0.5 : 1)
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 14) {

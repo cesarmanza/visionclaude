@@ -192,6 +192,10 @@ The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integr
 
 Settings → Meta Glasses → **Video quality**: *Sharp* (720×1280 at 7 fps, the default) gives Claude the most detail. Bluetooth bandwidth is fixed, so fewer frames per second leaves more detail in each one. *Balanced* (720×1280 at 15 fps) is smoother, and *Light* (504×896 at 15 fps) is the most reliable. **Glasses microphone** (on by default): with glasses video on, the mic audio comes *inside* the video stream through Meta's experimental audio streaming. It needs microphone permission, which Meta AI asks for once. The separate Bluetooth hands-free link stalled the video in testing, so it's used only when the camera source is the iPhone. If no glasses audio arrives, speech recognition falls back to the iPhone mic. **Play replies through glasses** (on by default) sends Claude's voice to the glasses' speakers over regular Bluetooth audio. Turn it off to use the iPhone speaker.
 
+### Pictures only when you ask
+
+By default (Settings → **Only take pictures when asked**), Claude gets a picture only when your words ask for one: "take a picture", "what am I looking at", "read this", "what's this". With the glasses, that's a full-resolution photo from the glasses camera, and you hear a shutter sound when it's taken. Other questions go to Claude as text only, and no live video goes to the Mac. Turn the setting off to send a picture with every question, plus the live feed.
+
 ### Hands-free start (phone stays in your pocket)
 
 Once a session is running, VisionClaude keeps working with the phone locked: the mic stays on between turns, so iOS keeps the app running, and the glasses' HEVC video keeps streaming in the background. Two ways to start a session without touching the app:

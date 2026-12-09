@@ -23,6 +23,10 @@
 - 15 fps stream (battery and heat), hardware photo capture for `look`, firmware-update prompt handling.
 - Added the Hotspot Configuration entitlement and `_bonjour._tcp`, which the toolkit requires for Wi-Fi video.
 
+## Pictures only when you ask (new, default)
+
+- Questions carry a picture only when they ask for one ("take a picture", "what am I looking at", "read this", "what's this"…). With the glasses that's a full-resolution photo, with a shutter sound when it lands; the app waits up to 8 s for it, then falls back to the latest video frame. Other questions go as text, and the live feed to the Mac is off. A setting switches back to a picture with every question.
+
 ## Hands-free start (new)
 
 - "Hey Meta, start VisionClaude" opens the app and starts a session with no taps, through the toolkit's Voice Invocations. It needs the app set up in the Wearables Developer Center (README → Hands-free start).
