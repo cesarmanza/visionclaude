@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import UIKit
 
 /// Bridges the iOS app to either:
 /// - Channel mode (WebSocket → Claude Code session, uses ALL your MCP tools + skills)
@@ -20,6 +21,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     var onStatus: ((String) -> Void)?
     var onThinking: ((String) -> Void)?
     var onDisconnect: (() -> Void)?
+    /// Server asks for a fresh full-resolution still (Claude called `look`).
+    var onCaptureRequest: ((String) -> Void)?
 
     private var webSocket: URLSessionWebSocketTask?
     private var urlSession: URLSession?
@@ -29,6 +32,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     private let maxReconnectAttempts = 5
     private var isManualDisconnect = false
     private var pingTimer: Timer?
+    private let streamQueue = DispatchQueue(label: "visionclaude.stream", qos: .utility)
+    private var streamInFlight = false
 
     init(config: ClaudeConfig) {
         self.config = config
@@ -119,7 +124,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 let audioUrl = json["audio_url"] as? String
                 let fullAudioUrl: String?
                 if let audioPath = audioUrl {
-                    fullAudioUrl = "http://\(self.config.gatewayHost):\(self.config.gatewayPort)\(audioPath)"
+                    fullAudioUrl = self.config.baseURL.absoluteString + audioPath
                 } else {
                     fullAudioUrl = nil
                 }
@@ -129,6 +134,9 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             case "thinking":
                 let thinkText = json["text"] as? String ?? ""
                 self.onThinking?(thinkText)
+
+            case "capture":
+                if let id = json["id"] as? String { self.onCaptureRequest?(id) }
 
             default:
                 break
@@ -168,9 +176,52 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         print("[Bridge] Sent: \"\(text.prefix(60))\" source=\(source) image=\(image != nil)")
     }
 
+    // MARK: - Live video stream
+
+    /// Send one low-res frame of the live feed as a binary WebSocket message:
+    /// [0x01][source byte][JPEG]. The Mac keeps only frames where the scene
+    /// changed, so Claude can look back over the last ~2 minutes cheaply.
+    /// Frames are dropped (not queued) if the previous one is still encoding.
+    func streamFrame(_ jpeg: Data, source: String) {
+        guard mode == .channel, isConnected, let ws = webSocket, !streamInFlight else { return }
+        streamInFlight = true
+        let sourceByte: UInt8 = source == "rayban" ? 1 : 0
+        streamQueue.async { [weak self] in
+            defer { DispatchQueue.main.async { self?.streamInFlight = false } }
+            guard let image = UIImage(data: jpeg),
+                  let small = Self.downscale(image, maxEdge: 640).jpegData(compressionQuality: 0.6) else { return }
+            var packet = Data([0x01, sourceByte])
+            packet.append(small)
+            ws.send(.data(packet)) { error in
+                if let error { print("[Bridge] stream send error: \(error)") }
+            }
+        }
+    }
+
+    /// Reply to a capture request with a full-resolution still.
+    func sendCaptureResult(id: String, image: Data?, source: String) {
+        var payload: [String: Any] = ["type": "capture_result", "id": id, "source": source]
+        if let image { payload["image"] = image.base64EncodedString() }
+        guard let data = try? JSONSerialization.data(withJSONObject: payload),
+              let text = String(data: data, encoding: .utf8) else { return }
+        webSocket?.send(.string(text)) { _ in }
+    }
+
+    static func downscale(_ image: UIImage, maxEdge: CGFloat) -> UIImage {
+        let size = image.size
+        let scale = min(1, maxEdge / max(size.width, size.height))
+        guard scale < 1 else { return image }
+        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+    }
+
     /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
     func uploadImage(text: String, image: Data, source: String = "iphone") async throws {
-        let url = URL(string: "http://\(config.gatewayHost):\(config.gatewayPort)/upload")!
+        let url = config.baseURL.appendingPathComponent("upload")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         if !config.channelToken.isEmpty {

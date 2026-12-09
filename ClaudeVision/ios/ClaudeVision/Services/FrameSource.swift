@@ -3,7 +3,7 @@ import Combine
 
 enum FrameSourceType: String, CaseIterable, Identifiable {
     case iPhone = "iPhone Camera"
-    case rayBan = "Meta Ray-Ban"
+    case rayBan = "Meta Glasses"  // Ray-Ban Meta, Oakley Meta HSTN/Vanguard, Meta Ray-Ban Display
 
     var id: String { rawValue }
 

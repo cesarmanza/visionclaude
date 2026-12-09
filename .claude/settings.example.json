@@ -1,0 +1,16 @@
+{
+  "//": "Copy to .claude/settings.local.json. Auto-approves only VisionClaude's own tools; every other action (email, files, shell) still asks you first.",
+  "permissions": {
+    "allow": [
+      "mcp__visionclaude__reply",
+      "mcp__visionclaude__send_status",
+      "mcp__visionclaude__edit_message",
+      "mcp__visionclaude__look",
+      "mcp__visionclaude__recent_video",
+      "mcp__visionclaude__watch_for",
+      "mcp__visionclaude__stop_watching",
+      "Read(~/.claude/channels/visionclaude/inbox/**)"
+    ]
+  },
+  "enabledMcpjsonServers": ["visionclaude"]
+}

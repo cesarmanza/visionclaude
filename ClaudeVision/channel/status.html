@@ -85,8 +85,24 @@
     <div class="status-row"><span class="status-label">Clients</span><span class="status-value"><span class="clients-badge" id="clients"><span class="dot dot-yellow"></span>0 connected</span></span></div>
   </div>
 
+  <div class="card token-card" id="pair-card">
+    <div class="card-header"><span class="icon">▸</span> 📲 PHONE APP — PAIR A PHONE</div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px;line-height:1.6">Works on any phone browser — no Xcode needed. Each phone gets its own key that you can revoke below. Codes expire in 5 minutes and work once.</div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="startPair()" id="pair-btn">＋ Pair a phone</button></div>
+    <div id="pair-out" style="display:none;margin-top:12px;text-align:center">
+      <div id="pair-qr" style="background:#fff;display:inline-block;padding:10px;border-radius:8px"></div>
+      <div style="margin-top:10px;font-size:11px;color:#666">or open the link on your phone and type</div>
+      <div id="pair-code" class="token-value glow" style="letter-spacing:6px;padding:6px 0"></div>
+      <select id="pair-url" class="msg-input" style="max-width:100%;margin-top:4px" onchange="drawQR()"></select>
+      <div id="pair-note" style="font-size:10px;color:#666;margin-top:8px;line-height:1.6"></div>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-transform:uppercase;letter-spacing:2px">Paired devices</div>
+    <div id="devices" style="font-size:12px;margin-top:6px;color:#888">loading…</div>
+  </div>
+
   <div class="card token-card">
-    <div class="card-header"><span class="icon">▸</span> 🔐 CHANNEL TOKEN</div>
+    <div class="card-header"><span class="icon">▸</span> 🔐 CHANNEL TOKEN (NATIVE iOS APP)</div>
+    <div style="font-size:10px;color:#666;margin-bottom:6px">Master key — never leaves this Mac unless you copy it. For phones, prefer pairing above.</div>
     <div class="token-value glow blurred" id="token" onclick="copy('token')">loading...</div>
     <div class="btn-row">
       <button class="btn btn-primary" onclick="copy('token')" id="copy-token-btn">📋 Copy Token</button>
@@ -136,17 +152,15 @@
     <div class="card-header"><span class="icon">▸</span> 📖 QUICK REFERENCE</div>
     <div style="font-size:11px;line-height:1.8;color:#888;">
       <div style="margin-bottom:8px;color:#c0c0c0;font-size:12px;">Getting Started</div>
-      <div>1. Copy the <span style="color:#E87B35">Token</span> and <span style="color:#4ade80">Host IP</span> above</div>
-      <div>2. Open VisionClaude on your iPhone → <span style="color:#c0c0c0">Settings</span></div>
-      <div>3. Enter Host, Port (<span style="color:#c0c0c0">18790</span>), and Channel Token</div>
-      <div>4. Tap <span style="color:#c0c0c0">Connect</span> → green status = ready</div>
-      <div>5. Point camera and speak — Claude sees + responds</div>
+      <div><span style="color:#c0c0c0">Phone web app:</span> press <span style="color:#E87B35">Pair a phone</span>, scan the QR code, then Share → Add to Home Screen</div>
+      <div><span style="color:#c0c0c0">Native iOS app (glasses camera):</span> enter Host, Port (<span style="color:#c0c0c0">18790</span>) and the Channel Token in Settings → Connect</div>
+      <div>Then point the camera and talk. Ask Claude to <span style="color:#E87B35">look</span>, <span style="color:#E87B35">replay the last 30 seconds</span>, or <span style="color:#E87B35">watch for</span> something.</div>
 
       <div style="margin:12px 0 8px;color:#c0c0c0;font-size:12px;">Useful Commands</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
         <span style="color:#666;">Start channel:</span><code style="background:#1a1a1a;padding:1px 6px;border-radius:3px;font-size:10px;color:#E87B35;">claude --dangerously-load-development-channels "server:visionclaude"</code>
         <span style="color:#666;">Auto-approve replies:</span><code style="background:#1a1a1a;padding:1px 6px;border-radius:3px;font-size:10px;color:#E87B35;">--allowedTools "mcp__visionclaude__*"</code>
-        <span style="color:#666;">Hands-free mode:</span><code style="background:#1a1a1a;padding:1px 6px;border-radius:3px;font-size:10px;color:#E87B35;">-p bypassPermissions</code>
+        <span style="color:#666;">Remote HTTPS (recommended):</span><code style="background:#1a1a1a;padding:1px 6px;border-radius:3px;font-size:10px;color:#E87B35;">tailscale serve --bg 18790</code>
         <span style="color:#666;">Health check:</span><code style="background:#1a1a1a;padding:1px 6px;border-radius:3px;font-size:10px;color:#E87B35;">curl localhost:18790/health</code>
       </div>
 
@@ -166,7 +180,36 @@
   </div>
 </div>
 
+<script src="/vendor/qrcode.js"></script>
 <script>
+var PAIR=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function startPair(){
+  fetch('/admin/pair',{method:'POST'}).then(r=>r.json()).then(d=>{
+    PAIR=d;document.getElementById('pair-out').style.display='block';
+    document.getElementById('pair-code').textContent=d.code;
+    var sel=document.getElementById('pair-url');sel.innerHTML='';
+    (d.urls||[]).forEach(u=>{var o=document.createElement('option');o.value=u;o.textContent=u.replace(/#.*/,'')+(u.startsWith('https')?'  (HTTPS · full features)':'  (Wi-Fi · photo mode)');sel.appendChild(o)});
+    document.getElementById('pair-note').innerHTML=(d.urls||[]).some(u=>u.startsWith('https'))
+      ?'HTTPS via Tailscale — live camera, voice and works away from home.'
+      :'No HTTPS address found. Over plain Wi-Fi the phone app can snap photos but not stream live video. Run <code>tailscale serve --bg '+document.getElementById('port').textContent+'</code> for the full experience (see SECURITY.md).';
+    drawQR();setTimeout(()=>{document.getElementById('pair-out').style.display='none'},d.expires_in*1000)
+  })
+}
+function drawQR(){
+  var url=document.getElementById('pair-url').value;if(!url)return;
+  var qr=qrcode(0,'M');qr.addData(url);qr.make();
+  document.getElementById('pair-qr').innerHTML=qr.createSvgTag(5,2);
+}
+function loadDevices(){
+  fetch('/admin/devices').then(r=>r.json()).then(d=>{
+    var el=document.getElementById('devices');
+    if(!d.devices.length){el.textContent='None yet';return}
+    el.innerHTML=d.devices.map(x=>'<div class="status-row"><span>'+esc(x.name)+' <span style="color:#444">· '+esc(x.id)+'</span><br><span style="font-size:10px;color:#555">paired '+esc(x.created.slice(0,10))+(x.lastSeen?' · last seen '+esc(x.lastSeen.replace('T',' ').slice(0,16)):'')+'</span></span><button class="btn" data-id="'+esc(x.id)+'" onclick="revoke(this.dataset.id)">Remove</button></div>').join('')
+  }).catch(()=>{})
+}
+function revoke(id){if(!confirm('Remove this phone? It will be disconnected immediately.'))return;fetch('/admin/devices/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}).then(loadDevices)}
+loadDevices();setInterval(loadDevices,10000);
 var TOKEN='';
 fetch('/token').then(r=>r.json()).then(d=>{TOKEN=d.token;document.getElementById('token').textContent=d.token}).catch(()=>{document.getElementById('token').textContent='Open from localhost to see token'});
 fetch('/local-ip').then(r=>r.json()).then(d=>{var ip=d.preferred||'unknown';document.getElementById('ip').textContent=ip;document.getElementById('ws-url').textContent='ws://'+ip+':'+document.getElementById('port').textContent+'/ws'}).catch(()=>{document.getElementById('ip').textContent='Run: ifconfig | grep inet'});
@@ -190,10 +233,12 @@ function sendSMS(phone,message,statusEl){
 function sendQuickSetup(){
   var phone=document.getElementById('sms-phone').value.trim();
   if(!phone){document.getElementById('sms-status').textContent='Enter a phone number';document.getElementById('sms-status').style.color='#f87171';return}
-  var ip=document.getElementById('ip').textContent;
-  var port=document.getElementById('port').textContent;
-  var msg='VisionClaude Setup\n\nHost: '+ip+'\nPort: '+port+'\nToken: '+TOKEN+'\n\nEnter these in the VisionClaude app → Settings → Connect';
-  sendSMS(phone,msg,'sms-status')
+  // Sends a single-use pairing link (expires in 5 min) — never the master token.
+  fetch('/admin/pair',{method:'POST'}).then(r=>r.json()).then(d=>{
+    var url=(d.urls&&d.urls[0])||'';
+    var msg='VisionClaude: open this on your phone to pair (expires in 5 min, works once)\n\n'+url+'\n\nCode: '+d.code;
+    sendSMS(phone,msg,'sms-status');loadDevices()
+  })
 }
 function sendCustomSMS(){
   var phone=document.getElementById('sms-phone').value.trim();

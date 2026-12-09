@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
     @State private var showAddCustomMode = false
+    @AppStorage("streamVideo") private var streamVideo = true
 
     // Anthropic brand accent
     private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
@@ -33,7 +34,7 @@ struct SettingsView: View {
                 // -- Camera Source --
                 cameraSection
 
-                // -- Meta Ray-Ban Glasses --
+                // -- Meta Glasses (Ray-Ban / Oakley) --
                 rayBanSection
 
                 // -- Voice & Speech --
@@ -330,6 +331,18 @@ struct SettingsView: View {
                     .tint(accentColor)
             }
 
+            HStack(spacing: 14) {
+                settingIcon("video.badge.waveform", color: .orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Live video to Claude")
+                    Text("Low-res feed so Claude can look, review the last minute and watch for things")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: $streamVideo).labelsHidden()
+            }
+
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 14) {
                     settingIcon("photo.badge.checkmark", color: .purple)
@@ -347,7 +360,7 @@ struct SettingsView: View {
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
-            Text("Choose between the iPhone camera or Meta Ray-Ban glasses for the video feed. Adjust capture rate and quality to balance performance.")
+            Text("Choose between the iPhone camera or Meta glasses (Ray-Ban Meta, Oakley Meta HSTN or Vanguard) for the video feed. Adjust capture rate and quality to balance performance.")
         }
     }
 
@@ -433,7 +446,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Label("Meta Ray-Ban Glasses", systemImage: "eyeglasses")
+            Label("Meta Glasses (Ray-Ban · Oakley)", systemImage: "eyeglasses")
                 .textCase(nil)
                 .font(.subheadline.weight(.semibold))
         } footer: {
@@ -444,7 +457,7 @@ struct SettingsView: View {
                     Text("Registered but stream not active. Make sure glasses are powered on with hinges open, and Developer Mode is enabled.")
                 }
             } else {
-                Text("Pair your Meta Ray-Ban smart glasses to use their camera as a live video source.")
+                Text("Pair your Meta glasses (Ray-Ban Meta, Oakley Meta HSTN or Oakley Meta Vanguard) to use their camera as a live video source.")
             }
         }
     }
@@ -790,7 +803,7 @@ struct RayBanInstructionsView: View {
                                 .foregroundStyle(accentColor)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Meta Ray-Ban Setup")
+                            Text("Meta Glasses Setup")
                                 .font(.title2.bold())
                             Text("Developer Mode Configuration")
                                 .font(.subheadline)
@@ -803,7 +816,7 @@ struct RayBanInstructionsView: View {
 
                     // Prerequisites
                     sectionHeader("Prerequisites", icon: "checkmark.circle")
-                    bulletPoint("Meta Ray-Ban Smart Glasses or Ray-Ban Display glasses")
+                    bulletPoint("Ray-Ban Meta (Gen 1/2), Oakley Meta HSTN, Oakley Meta Vanguard or Meta Ray-Ban Display")
                     bulletPoint("Meta AI app installed on this iPhone")
                     bulletPoint("Glasses paired and connected via Meta AI app")
                     linkButton("Download Meta AI App", url: "https://apps.apple.com/app/meta-ai/id1662457680")
@@ -828,7 +841,7 @@ struct RayBanInstructionsView: View {
 
                     sectionHeader("Step 3: Connect in VisionClaude", icon: "eyeglasses")
                     stepView(8, "Return to VisionClaude")
-                    stepView(9, "Go to Settings → Camera Source → select Meta Ray-Ban")
+                    stepView(9, "Go to Settings → Camera Source → select Meta Glasses")
                     stepView(10, "Tap \"Connect\" — VisionClaude will register with Meta AI")
                     stepView(11, "You may be redirected to the Meta AI app to approve the connection — tap Allow")
                     stepView(12, "Once connected, the camera feed from your glasses will appear in VisionClaude")
@@ -847,7 +860,7 @@ struct RayBanInstructionsView: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Ray-Ban Setup")
+            .navigationTitle("Meta Glasses Setup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
