@@ -116,6 +116,18 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     func start() throws {
         guard !isRunning, sessionTask == nil else { return }
 
+        // Simulated glasses (Meta MockDeviceKit): Simulator default, or Settings toggle.
+        if SimulatedGlasses.isRequested {
+            do {
+                try SimulatedGlasses.enable(model: SimulatedGlasses.requestedModel)
+            } catch {
+                connectionStatus = .error("Simulated glasses failed: \(error.localizedDescription)")
+                return
+            }
+        } else if SimulatedGlasses.isActive {
+            SimulatedGlasses.disable()
+        }
+
         applyRegistration(Wearables.shared.registrationState)
         guard isRegistered else {
             connectionStatus = .error("Tap 'Connect Glasses' in Settings to register with Meta AI first")
