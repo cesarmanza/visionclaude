@@ -19,6 +19,7 @@ struct SettingsView: View {
     @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
     @ObservedObject private var voiceLaunch = VoiceLaunch.shared
     @AppStorage(AudioSessionManager.glassesMicKey) private var useGlassesMic = true
+    @AppStorage(AudioSessionManager.glassesSpeakerKey) private var useGlassesSpeaker = true
     @AppStorage(GlassesVideoQuality.key) private var videoQuality = GlassesVideoQuality.sharp.rawValue
     @State private var voiceTestResult: String?
 
@@ -462,6 +463,24 @@ struct SettingsView: View {
                             rayBanManager.stop()
                             try? rayBanManager.start()
                         }
+                    }
+            }
+
+            // Glasses speakers for replies
+            HStack(spacing: 14) {
+                settingIcon("speaker.wave.2.fill", color: .orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Play replies through glasses")
+                    Text(useGlassesSpeaker
+                         ? "Claude talks in your glasses' speakers."
+                         : "Off: replies play from the iPhone speaker.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: $useGlassesSpeaker).labelsHidden()
+                    .onChange(of: useGlassesSpeaker) { _, _ in
+                        try? AudioSessionManager.shared.configureForVoiceChat()
                     }
             }
 

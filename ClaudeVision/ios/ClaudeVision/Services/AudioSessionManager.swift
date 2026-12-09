@@ -12,18 +12,27 @@ class AudioSessionManager {
     func configureForVoiceChat() throws {
         let session = AVAudioSession.sharedInstance()
 
-        // .allowBluetooth = HFP (Hands-Free Profile) — enables Bluetooth MIC INPUT
-        // .allowBluetoothA2DP = A2DP — high-quality Bluetooth OUTPUT only
-        // .defaultToSpeaker = fallback to speaker when no Bluetooth connected
-        // We need BOTH for glasses: mic input (HFP) + audio output (A2DP)
-        // The Bluetooth hands-free link (HFP) is used for the glasses mic only when
-        // glasses video is off: with video on, HFP stalls the Bluetooth video, so
-        // the glasses mic comes from the video stream instead (RayBanManager).
-        // Replies still play through the glasses over A2DP.
-        let options: AVAudioSession.CategoryOptions = Self.useHFP
-            ? [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
-            : [.defaultToSpeaker, .allowBluetoothA2DP]
-        try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+        // Three setups:
+        // • HFP (glasses mic over the Bluetooth hands-free link, phone-call audio
+        //   both ways): only when glasses video is off, because HFP stalls the
+        //   Bluetooth video.
+        // • Glasses speakers (A2DP) with the mic from the video stream or the
+        //   iPhone. Uses mode .default: in .voiceChat, replies stayed on the
+        //   phone speaker.
+        // • iPhone speaker.
+        let mode: AVAudioSession.Mode
+        let options: AVAudioSession.CategoryOptions
+        if Self.useHFP {
+            mode = .voiceChat
+            options = [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
+        } else if Self.useGlassesSpeaker {
+            mode = .default
+            options = [.defaultToSpeaker, .allowBluetoothA2DP]
+        } else {
+            mode = .voiceChat
+            options = [.defaultToSpeaker]
+        }
+        try session.setCategory(.playAndRecord, mode: mode, options: options)
         try session.setActive(true)
 
         // If Ray-Ban glasses are connected via Bluetooth, prefer their mic
@@ -34,6 +43,11 @@ class AudioSessionManager {
     static let glassesMicKey = "useGlassesMic"
     static var useGlassesMic: Bool {
         UserDefaults.standard.object(forKey: glassesMicKey) as? Bool ?? true
+    }
+    /// Settings → Meta Glasses → Play replies through glasses (on by default).
+    static let glassesSpeakerKey = "useGlassesSpeaker"
+    static var useGlassesSpeaker: Bool {
+        UserDefaults.standard.object(forKey: glassesSpeakerKey) as? Bool ?? true
     }
     /// Set by SessionViewModel when the camera source changes.
     static var glassesVideoActive = false
