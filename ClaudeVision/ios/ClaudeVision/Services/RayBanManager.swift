@@ -91,6 +91,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     private var sessionTask: Task<Void, Never>?
     private var registrationTask: Task<Void, Never>?
     private var photoContinuation: CheckedContinuation<Data?, Never>?
+    private var photoStartedAt: Date?
     private let decoder = GlassesFrameDecoder()
 
     private var frameInterval: TimeInterval = 1.0
@@ -352,7 +353,14 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
         photoToken = stream.photoDataPublisher.listen { [weak self] photo in
             Task { @MainActor [weak self] in
-                guard let self, let cont = self.photoContinuation else { return }
+                guard let self else { return }
+                guard let cont = self.photoContinuation else {
+                    // Arrived after its caller gave up: log how long it really took.
+                    if let started = self.photoStartedAt {
+                        print("[Glasses] Photo arrived late: \(photo.data.count / 1024) KB after \(String(format: "%.1f", Date().timeIntervalSince(started))) s")
+                    }
+                    return
+                }
                 self.photoContinuation = nil
                 cont.resume(returning: photo.data)
             }
@@ -365,30 +373,42 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.connectionStatus = .error(error.localizedDescription)
                 if let cont = self.photoContinuation {
                     self.photoContinuation = nil
-                    cont.resume(returning: self.latestFrame)
+                    cont.resume(returning: nil)
                 }
             }
         }
     }
 
-    /// Full-resolution still from the glasses camera (used when Claude calls `look`).
-    /// Falls back to the latest stream frame if capture isn't possible within 2.5 s.
-    func capturePhoto() async -> Data? {
-        guard let stream, isRunning, photoContinuation == nil else { return latestFrame }
-        return await withCheckedContinuation { (cont: CheckedContinuation<Data?, Never>) in
+    /// Full-resolution still from the glasses camera: for Claude's `look`, and
+    /// for questions (see SessionViewModel.prepareQuestionPhoto). Returns the
+    /// latest video frame instead if no photo arrives within `timeout` and
+    /// `fallbackToFrame` is set, otherwise nil.
+    func capturePhoto(timeout: TimeInterval = 2.5, fallbackToFrame: Bool = true) async -> Data? {
+        guard let stream, isRunning, photoContinuation == nil else {
+            return fallbackToFrame ? latestFrame : nil
+        }
+        let started = Date()
+        photoStartedAt = started
+        let photo: Data? = await withCheckedContinuation { (cont: CheckedContinuation<Data?, Never>) in
             photoContinuation = cont
             if !stream.capturePhoto(format: .jpeg) {
                 photoContinuation = nil
-                cont.resume(returning: latestFrame)
+                cont.resume(returning: nil)
                 return
             }
             Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
                 guard let self, let pending = self.photoContinuation else { return }
                 self.photoContinuation = nil
-                pending.resume(returning: self.latestFrame)
+                pending.resume(returning: nil)
             }
         }
+        if let photo {
+            print("[Glasses] Photo: \(photo.count / 1024) KB in \(String(format: "%.1f", Date().timeIntervalSince(started))) s")
+            return photo
+        }
+        print("[Glasses] No photo within \(timeout) s — using \(fallbackToFrame ? "the latest video frame" : "nothing")")
+        return fallbackToFrame ? latestFrame : nil
     }
 
     /// Releases the camera and device session (camera first, then session).

@@ -708,7 +708,9 @@ struct RayBanVideoView: UIViewRepresentable {
         override init(frame: CGRect) {
             super.init(frame: frame)
             backgroundColor = .black
-            imageView.contentMode = .scaleAspectFill
+            // Fit, not fill: show the whole glasses frame, i.e. exactly what
+            // Claude sees. Filling the taller phone screen cropped the sides.
+            imageView.contentMode = .scaleAspectFit
             imageView.clipsToBounds = true
             addSubview(imageView)
         }

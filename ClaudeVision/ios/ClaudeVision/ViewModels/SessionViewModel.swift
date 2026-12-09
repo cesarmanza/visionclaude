@@ -95,6 +95,47 @@ class SessionViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Question Photos (glasses)
+
+    /// Bluetooth video tops out around 504×896, but the glasses' camera takes
+    /// far sharper photos. When you start talking with the glasses on, a photo
+    /// is taken right away so it's usually ready when you finish the question.
+    private var questionPhotoPending = false
+    private var questionPhoto: Data?
+    private var questionPhotoTakenAt: Date?
+
+    private func prepareQuestionPhoto(for text: String) {
+        guard activeFrameSource == .rayBan, !text.isEmpty, !questionPhotoPending,
+              rayBanManager.frameCount > 0 else { return }
+        // A photo from an earlier, abandoned question is stale.
+        if let taken = questionPhotoTakenAt, Date().timeIntervalSince(taken) < 15, questionPhoto != nil { return }
+        questionPhoto = nil
+        questionPhotoPending = true
+        questionPhotoTakenAt = Date()
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let photo = await self.rayBanManager.capturePhoto(timeout: 10, fallbackToFrame: false)
+            self.questionPhoto = photo.flatMap { data in
+                UIImage(data: data).flatMap { ClaudeBridge.downscale($0, maxEdge: 1600).jpegData(compressionQuality: 0.85) }
+            }
+            self.questionPhotoPending = false
+        }
+    }
+
+    /// The photo started when you began talking, if it's ready now or within
+    /// 1.5 s; otherwise nil and the latest video frame is used.
+    private func takeQuestionPhoto() async -> Data? {
+        let deadline = Date().addingTimeInterval(1.5)
+        while questionPhotoPending && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let photo = questionPhoto
+        questionPhoto = nil
+        questionPhotoTakenAt = nil
+        if photo != nil { print("[Session] Using glasses photo for this question") }
+        return photo
+    }
+
     // MARK: - Hands-free Start
 
     private var handsFreeTask: Task<Void, Never>?
@@ -400,6 +441,11 @@ class SessionViewModel: ObservableObject {
             .receive(on: RunLoop.main)
             .assign(to: &$currentTranscription)
 
+        speechManager.$transcribedText
+            .receive(on: RunLoop.main)
+            .sink { [weak self] text in self?.prepareQuestionPhoto(for: text) }
+            .store(in: &cancellables)
+
         speechManager.onSpeechPause = { [weak self] text in
             Task { @MainActor in
                 await self?.handleUserSpeech(text)
@@ -445,7 +491,11 @@ class SessionViewModel: ObservableObject {
             image = cameraManager.consumeFrame()
             source = "iphone"
         case .rayBan:
-            image = rayBanManager.consumeFrame()
+            if let photo = await takeQuestionPhoto() {
+                image = photo
+            } else {
+                image = rayBanManager.consumeFrame()
+            }
             source = "rayban"
         }
 
