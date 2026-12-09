@@ -18,7 +18,7 @@ struct SettingsView: View {
     @AppStorage(SimulatedGlasses.enabledKey) private var simulatedGlasses = SimulatedGlasses.defaultOn
     @AppStorage(SimulatedGlasses.modelKey) private var simulatedModel = SimulatedGlasses.models[0].rawValue
     @ObservedObject private var voiceLaunch = VoiceLaunch.shared
-    @AppStorage(AudioSessionManager.glassesMicKey) private var useGlassesMic = false
+    @AppStorage(AudioSessionManager.glassesMicKey) private var useGlassesMic = true
     @AppStorage(GlassesVideoQuality.key) private var videoQuality = GlassesVideoQuality.sharp.rawValue
     @State private var voiceTestResult: String?
 
@@ -448,8 +448,8 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Glasses microphone")
                     Text(useGlassesMic
-                         ? "Hears you through the glasses. Can stall glasses video."
-                         : "Off: your iPhone's mic hears you, so glasses video has the Bluetooth link to itself.")
+                         ? "Hears you through the glasses. With glasses video on, the audio comes inside the video stream."
+                         : "Off: your iPhone's mic hears you.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -457,6 +457,11 @@ struct SettingsView: View {
                 Toggle("", isOn: $useGlassesMic).labelsHidden()
                     .onChange(of: useGlassesMic) { _, _ in
                         try? AudioSessionManager.shared.configureForVoiceChat()
+                        // The glasses mic is part of the stream setup: restart it.
+                        if activeFrameSource == .rayBan, rayBanManager.isRunning {
+                            rayBanManager.stop()
+                            try? rayBanManager.start()
+                        }
                     }
             }
 

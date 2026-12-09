@@ -125,6 +125,87 @@ class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
     }
 }
 
+// MARK: - Speech audio feed
+
+/// Where speech recognition gets its audio: the glasses' microphone (carried
+/// inside the glasses video stream) while it's flowing, otherwise the iPhone
+/// mic. Both are converted to 16 kHz mono, so a recognition can switch source
+/// mid-sentence. Thread-safe: the iPhone mic calls in from the audio engine's
+/// thread, the glasses from the SDK's.
+final class SpeechAudioFeed: @unchecked Sendable {
+    static let shared = SpeechAudioFeed()
+
+    let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
+    private let lock = NSLock()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var lastGlassesAudio: CFAbsoluteTime = 0
+    private var phoneConverter: AVAudioConverter?
+    private var glassesConverter: AVAudioConverter?
+    private var glassesAnnounced = false
+
+    /// True while glasses audio arrived within the last second.
+    var glassesAudioFlowing: Bool {
+        lock.withLock { CFAbsoluteTimeGetCurrent() - lastGlassesAudio < 1.0 }
+    }
+
+    func setRequest(_ newRequest: SFSpeechAudioBufferRecognitionRequest?) {
+        lock.withLock { request = newRequest }
+    }
+
+    /// iPhone mic: used only when the glasses' mic isn't delivering.
+    func appendPhone(_ buffer: AVAudioPCMBuffer) {
+        let (target, converter) = lock.withLock { () -> (SFSpeechAudioBufferRecognitionRequest?, AVAudioConverter?) in
+            guard CFAbsoluteTimeGetCurrent() - lastGlassesAudio >= 1.0, let request else { return (nil, nil) }
+            return (request, Self.converter(&phoneConverter, from: buffer.format, to: format))
+        }
+        guard let target, let converter, let converted = convert(buffer, with: converter) else { return }
+        target.append(converted)
+    }
+
+    /// Glasses mic, from the camera stream.
+    func appendGlasses(_ buffer: AVAudioPCMBuffer) {
+        let (target, converter) = lock.withLock { () -> (SFSpeechAudioBufferRecognitionRequest?, AVAudioConverter?) in
+            lastGlassesAudio = CFAbsoluteTimeGetCurrent()
+            if !glassesAnnounced {
+                glassesAnnounced = true
+                print("[Speech] Glasses mic audio flowing (\(buffer.format.sampleRate) Hz, \(buffer.format.channelCount) ch)")
+            }
+            return (request, Self.converter(&glassesConverter, from: buffer.format, to: format))
+        }
+        guard let target, let converter, let converted = convert(buffer, with: converter) else { return }
+        target.append(converted)
+    }
+
+    func glassesAudioStopped() {
+        lock.withLock { lastGlassesAudio = 0; glassesAnnounced = false }
+    }
+
+    private static func converter(_ slot: inout AVAudioConverter?, from input: AVAudioFormat, to output: AVAudioFormat) -> AVAudioConverter? {
+        if let existing = slot, existing.inputFormat == input { return existing }
+        slot = AVAudioConverter(from: input, to: output)
+        return slot
+    }
+
+    private func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter) -> AVAudioPCMBuffer? {
+        guard buffer.frameLength > 0 else { return nil }
+        let ratio = format.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 1
+        guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        var supplied = false
+        var error: NSError?
+        converter.convert(to: output, error: &error) { _, status in
+            if supplied {
+                status.pointee = .noDataNow
+                return nil
+            }
+            supplied = true
+            status.pointee = .haveData
+            return buffer
+        }
+        return error == nil && output.frameLength > 0 ? output : nil
+    }
+}
+
 // MARK: - Speech Manager
 
 @MainActor
@@ -224,6 +305,7 @@ class SpeechManager: NSObject, ObservableObject {
         }
 
         recognitionRequest = request
+        SpeechAudioFeed.shared.setRequest(request)
 
         recognitionTask = speechRecognizer?.recognitionTask(with: request) { [weak self] result, error in
             Task { @MainActor in
@@ -276,8 +358,8 @@ class SpeechManager: NSObject, ObservableObject {
                          userInfo: [NSLocalizedDescriptionKey: "Audio input not ready — try again"])
         }
 
-        inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) { [weak self] buffer, _ in
-            self?.recognitionRequest?.append(buffer)
+        inputNode.installTap(onBus: 0, bufferSize: 4096, format: recordingFormat) { buffer, _ in
+            SpeechAudioFeed.shared.appendPhone(buffer)
         }
 
         audioEngine.prepare()
@@ -318,6 +400,7 @@ class SpeechManager: NSObject, ObservableObject {
     }
 
     private func endRecognition() {
+        SpeechAudioFeed.shared.setRequest(nil)
         silenceTimer?.invalidate()
         silenceTimer = nil
         recognitionRequest?.endAudio()

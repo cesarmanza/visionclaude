@@ -363,6 +363,7 @@ class SessionViewModel: ObservableObject {
     private func switchFrameSource() {
         cameraManager.stop()
         rayBanManager.stop()
+        AudioSessionManager.glassesVideoActive = activeFrameSource == .rayBan
 
         if activeFrameSource == .rayBan {
             // Reconfigure audio session for Bluetooth, then route mic

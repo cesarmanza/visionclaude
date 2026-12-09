@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import AVFoundation
 import MWDATCore
 import MWDATCamera
 
@@ -87,6 +88,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     private var frameToken: (any AnyListenerToken)?
     private var errorToken: (any AnyListenerToken)?
     private var photoToken: (any AnyListenerToken)?
+    private var audioToken: (any AnyListenerToken)?
+    private var streamCarriesAudio = false
     private var deviceMonitorTask: Task<Void, Never>?
     private var sessionTask: Task<Void, Never>?
     private var registrationTask: Task<Void, Never>?
@@ -283,9 +286,34 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             //    background (raw pauses). Over Bluetooth the bandwidth is fixed, so
             //    fewer frames per second means more detail in each one; the SDK
             //    lowers the resolution itself if the link can't keep up.
+            // 3b. Glasses microphone: its audio rides inside this stream (Meta's
+            //     experimental audio streaming), which doesn't stall the video the
+            //     way the separate Bluetooth hands-free link does.
+            var withAudio = false
+            if AudioSessionManager.useGlassesMic {
+                do {
+                    var status = try await wearables.checkPermissionStatus(.microphone)
+                    if status != .granted {
+                        status = try await wearables.requestPermission(.microphone)
+                    }
+                    withAudio = status == .granted
+                    if !withAudio { print("[Glasses] Glasses mic permission not granted — using the iPhone mic") }
+                } catch {
+                    // Developer Mode can refuse the check yet allow the stream: try it.
+                    print("[Glasses] Mic permission check failed: \(error.localizedDescription) — trying glasses audio anyway")
+                    withAudio = true
+                }
+            }
+            self.streamCarriesAudio = withAudio
+
             let quality = GlassesVideoQuality.current
-            print("[Glasses] Requesting \(quality.label): \(quality.detail)")
-            let config = StreamConfiguration(videoCodec: .hvc1, resolution: quality.resolution, frameRate: quality.frameRate)
+            print("[Glasses] Requesting \(quality.label): \(quality.detail)\(withAudio ? " + glasses mic audio (16 kHz)" : "")")
+            let config = StreamConfiguration(
+                videoCodec: .hvc1,
+                audioCodec: withAudio ? .pcm(sampleRate: .rate16000, numberOfChannels: 1) : nil,
+                resolution: quality.resolution,
+                frameRate: quality.frameRate
+            )
             let camera: Camera?
             do {
                 camera = try session.addCamera(config: config)
@@ -351,6 +379,13 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             }
         }
 
+        if streamCarriesAudio {
+            // Registered before stream.start(), as Meta requires.
+            audioToken = stream.audioFramePublisher.listen { frame in
+                SpeechAudioFeed.shared.appendGlasses(frame.pcmBuffer)
+            }
+        }
+
         photoToken = stream.photoDataPublisher.listen { [weak self] photo in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -370,6 +405,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 print("[Glasses] Stream error: \(error)")
+                if error == .audioStreamingError {
+                    // Audio only: keep the video, fall back to the iPhone mic.
+                    SpeechAudioFeed.shared.glassesAudioStopped()
+                    return
+                }
                 self.connectionStatus = .error(error.localizedDescription)
                 if let cont = self.photoContinuation {
                     self.photoContinuation = nil
@@ -415,6 +455,8 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     /// Called on stop and on every failed start, so a half-open session from a
     /// failed attempt can never block the next one ("session already exists").
     private func endSession() {
+        audioToken = nil        // Meta: cancel the audio listener before stopping Camera
+        SpeechAudioFeed.shared.glassesAudioStopped()
         camera?.stop()          // cascades to the stream
         deviceSession?.stop()   // then the parent session
         stateToken = nil

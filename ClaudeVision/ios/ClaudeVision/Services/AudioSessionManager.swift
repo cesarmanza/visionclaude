@@ -16,10 +16,11 @@ class AudioSessionManager {
         // .allowBluetoothA2DP = A2DP — high-quality Bluetooth OUTPUT only
         // .defaultToSpeaker = fallback to speaker when no Bluetooth connected
         // We need BOTH for glasses: mic input (HFP) + audio output (A2DP)
-        // Glasses mic off: leave out HFP so the glasses' Bluetooth link stays free
-        // for video (glasses video runs over Bluetooth on free Apple accounts).
+        // The Bluetooth hands-free link (HFP) is used for the glasses mic only when
+        // glasses video is off: with video on, HFP stalls the Bluetooth video, so
+        // the glasses mic comes from the video stream instead (RayBanManager).
         // Replies still play through the glasses over A2DP.
-        let options: AVAudioSession.CategoryOptions = Self.useGlassesMic
+        let options: AVAudioSession.CategoryOptions = Self.useHFP
             ? [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
             : [.defaultToSpeaker, .allowBluetoothA2DP]
         try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
@@ -29,21 +30,23 @@ class AudioSessionManager {
         routeToBluetoothMicIfAvailable()
     }
 
-    /// Settings → Meta Glasses → Glasses microphone. Off by default: the mic's
-    /// hands-free Bluetooth link competes with the glasses' Bluetooth video.
+    /// Settings → Meta Glasses → Glasses microphone (on by default).
     static let glassesMicKey = "useGlassesMic"
     static var useGlassesMic: Bool {
-        UserDefaults.standard.object(forKey: glassesMicKey) as? Bool ?? false
+        UserDefaults.standard.object(forKey: glassesMicKey) as? Bool ?? true
     }
+    /// Set by SessionViewModel when the camera source changes.
+    static var glassesVideoActive = false
+    private static var useHFP: Bool { useGlassesMic && !glassesVideoActive }
 
     /// Route audio input to Bluetooth mic (glasses) if available
     func routeToBluetoothMicIfAvailable() {
         let session = AVAudioSession.sharedInstance()
-        guard Self.useGlassesMic else {
+        guard Self.useHFP else {
             if let builtIn = session.availableInputs?.first(where: { $0.portType == .builtInMic }),
                session.currentRoute.inputs.first?.portType != .builtInMic {
                 try? session.setPreferredInput(builtIn)
-                print("[Audio] Using iPhone mic (glasses mic off)")
+                print("[Audio] Using iPhone mic for the audio session (glasses mic, if on, comes from the video stream)")
             }
             return
         }

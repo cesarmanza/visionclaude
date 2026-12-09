@@ -190,7 +190,7 @@ The native app uses the **Meta Wearables Device Access Toolkit 1.1**. One integr
 5. In VisionClaude, go to Settings → **Connect Glasses via Meta AI** → Approve, then set Camera Source to **Meta Glasses**.
 6. Leave **Live video to Claude** on so `recent_video`, `look` and `watch_for` work.
 
-Settings → Meta Glasses → **Video quality**: *Sharp* (720×1280 at 7 fps, the default) gives Claude the most detail. Bluetooth bandwidth is fixed, so fewer frames per second leaves more detail in each one. *Balanced* (720×1280 at 15 fps) is smoother, and *Light* (504×896 at 15 fps) is the most reliable. **Glasses microphone** is off by default: its hands-free Bluetooth link competes with the video and stalled the stream in testing, so your iPhone's mic hears you instead. Replies still play through the glasses.
+Settings → Meta Glasses → **Video quality**: *Sharp* (720×1280 at 7 fps, the default) gives Claude the most detail. Bluetooth bandwidth is fixed, so fewer frames per second leaves more detail in each one. *Balanced* (720×1280 at 15 fps) is smoother, and *Light* (504×896 at 15 fps) is the most reliable. **Glasses microphone** (on by default): with glasses video on, the mic audio comes *inside* the video stream through Meta's experimental audio streaming. It needs microphone permission, which Meta AI asks for once. The separate Bluetooth hands-free link stalled the video in testing, so it's used only when the camera source is the iPhone. If no glasses audio arrives, speech recognition falls back to the iPhone mic.
 
 ### Hands-free start (phone stays in your pocket)
 
